@@ -1,0 +1,11 @@
+mutation Login($loginRequest: LoginRequest!) {
+  login(loginRequest: $loginRequest) {
+    token
+    username
+    email
+  }
+}
+
+mutation Logout($token: String!) {
+  logout(token: $token)
+}

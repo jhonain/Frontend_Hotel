@@ -1,0 +1,16 @@
+query Reservas {
+  reservas {
+    id
+    huespedNombre
+    habitacionNumero
+    checkIn
+    checkOut
+    estado
+    numeroPersonas
+    totalPagar
+    empleadoNombre
+    huespedId
+    habitacionId
+    empleadoId
+  }
+}

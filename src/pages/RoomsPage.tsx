@@ -1,0 +1,298 @@
+import { useState, useEffect } from 'react'
+import { useQuery, useMutation } from '@apollo/client/react'
+import { Plus, Search, BedDouble, Edit2, Trash2, X, Loader2 } from 'lucide-react'
+import { useToast } from '../components/ui/Toast'
+import { HABITACIONES_QUERY, HABITACIONES_PAGINADAS_QUERY } from '../graphql/queries/habitaciones'
+import {
+  CREAR_HABITACION_MUTATION,
+  EDITAR_HABITACION_MUTATION,
+  ELIMINAR_HABITACION_MUTATION,
+  CAMBIAR_ESTADO_HABITACION_MUTATION,
+} from '../graphql/mutations/habitaciones'
+import Pagination from '../components/ui/Pagination'
+import type { HabitacionResponse, EstadoHabitacion, HabitacionPage } from '../types/graphql'
+
+const STATUS_FILTERS: { value: EstadoHabitacion | 'TODOS'; label: string }[] = [
+  { value: 'TODOS', label: 'Todos' },
+  { value: 'DISPONIBLE', label: 'Disponible' },
+  { value: 'OCUPADA', label: 'Ocupada' },
+  { value: 'EN_LIMPIEZA', label: 'En limpieza' },
+  { value: 'MANTENIMIENTO', label: 'Mantenimiento' },
+  { value: 'BLOQUEADA', label: 'Bloqueada' },
+]
+
+const STATUS_CFG: Record<string, string> = {
+  DISPONIBLE: 'bg-emerald-500/15 text-emerald-400',
+  OCUPADA: 'bg-blue-500/15 text-blue-400',
+  EN_LIMPIEZA: 'bg-yellow-500/15 text-yellow-400',
+  MANTENIMIENTO: 'bg-red-500/15 text-red-400',
+  BLOQUEADA: 'bg-slate-600/50 text-slate-400',
+}
+
+const STATUS_TXT: Record<EstadoHabitacion, string> = {
+  DISPONIBLE: 'Disponible',
+  OCUPADA: 'Ocupada',
+  EN_LIMPIEZA: 'En limpieza',
+  MANTENIMIENTO: 'Mantenimiento',
+  BLOQUEADA: 'Bloqueada',
+}
+
+const TYPE_OPTS = ['TODOS', 'Simple', 'Doble', 'Triple', 'Suite', 'Suite Presidencial']
+
+const STATUS_ORDER: EstadoHabitacion[] = ['DISPONIBLE', 'OCUPADA', 'EN_LIMPIEZA', 'MANTENIMIENTO', 'BLOQUEADA']
+
+
+
+function Loader() {
+  return (
+    <div className="p-6 flex items-center justify-center min-h-64">
+      <Loader2 size={32} className="animate-spin text-amber-500" />
+    </div>
+  )
+}
+
+export default function RoomsPage() {
+  const toast = useToast()
+  const [search, setSearch] = useState('')
+  const [statusF, setStatusF] = useState<EstadoHabitacion | 'TODOS'>('TODOS')
+  const [typeF, setTypeF] = useState('TODOS')
+  const [editingRoom, setEditingRoom] = useState<HabitacionResponse | null | undefined>(undefined)
+  const [page, setPage] = useState(0)
+  const [size, setSize] = useState(20)
+
+  const isFiltering = search.length > 0 || statusF !== 'TODOS' || typeF !== 'TODOS'
+
+  const { data: paginatedData, loading: paginatedLoading } = useQuery<{ habitacionesPaginadas: HabitacionPage }>(
+    HABITACIONES_PAGINADAS_QUERY,
+    { variables: { page, size }, skip: isFiltering }
+  )
+  const { data: allData, loading: allLoading } = useQuery<{ habitaciones: HabitacionResponse[] }>(
+    HABITACIONES_QUERY,
+    { skip: !isFiltering }
+  )
+  const [crearMutation] = useMutation(CREAR_HABITACION_MUTATION, { refetchQueries: ['Habitaciones', 'HabitacionesPaginadas'] })
+  const [editarMutation] = useMutation(EDITAR_HABITACION_MUTATION, { refetchQueries: ['Habitaciones', 'HabitacionesPaginadas'] })
+  const [eliminarMutation] = useMutation(ELIMINAR_HABITACION_MUTATION, { refetchQueries: ['Habitaciones', 'HabitacionesPaginadas'] })
+  const [cambiarEstadoMutation] = useMutation(CAMBIAR_ESTADO_HABITACION_MUTATION, { refetchQueries: ['Habitaciones', 'HabitacionesPaginadas'] })
+
+  const loading = isFiltering ? allLoading : paginatedLoading
+  const allRooms = allData?.habitaciones ?? []
+  const paginatedRooms = paginatedData?.habitacionesPaginadas.items ?? []
+
+  const allFiltered = allRooms.filter(r => {
+    const q = search.toLowerCase()
+    return (r.numero.toLowerCase().includes(q) || r.tipo.toLowerCase().includes(q))
+      && (statusF === 'TODOS' || r.estado === statusF)
+      && (typeF === 'TODOS' || r.tipo === typeF)
+  })
+
+  const rooms = isFiltering
+    ? allFiltered.slice(page * size, (page + 1) * size)
+    : paginatedRooms
+
+  const totalItems = isFiltering ? allFiltered.length : (paginatedData?.habitacionesPaginadas.totalItems ?? 0)
+  const totalPages = isFiltering ? Math.ceil(allFiltered.length / size) : (paginatedData?.habitacionesPaginadas.totalPages ?? 0)
+
+  useEffect(() => { setPage(0) }, [search, statusF, typeF])
+
+  const handleDelete = async (id: string) => {
+    if (!window.confirm('¿Eliminar esta habitación?')) return
+    try {
+      await eliminarMutation({ variables: { id } })
+    } catch (e) { toast.error(e instanceof Error ? e.message : 'Error al eliminar habitación') }
+  }
+
+  const handleStatusChange = async (id: string, estado: EstadoHabitacion) => {
+    try {
+      await cambiarEstadoMutation({ variables: { id, estado } })
+    } catch (e) { toast.error(e instanceof Error ? e.message : 'Error al cambiar estado') }
+  }
+
+  if (loading) return <Loader />
+
+  return (
+    <div className="p-6 space-y-5">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-xl font-bold text-white">Gestión de Habitaciones</h1>
+          <p className="text-slate-400 text-sm mt-0.5">{totalItems} habitaciones registradas</p>
+        </div>
+        <button onClick={() => setEditingRoom(null)} className="cursor-pointer flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-all active:scale-95">
+          <Plus size={15} />Nueva Habitación
+        </button>
+      </div>
+
+      <div className="flex flex-wrap gap-3">
+        <div className="relative flex-1 min-w-48">
+          <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar por número o tipo..." className="w-full bg-slate-800 border border-slate-700 text-white text-sm rounded-xl pl-10 pr-4 py-2.5 focus:outline-none focus:border-amber-500 transition-colors" />
+        </div>
+        <select value={statusF} onChange={e => setStatusF(e.target.value as EstadoHabitacion | 'TODOS')} className="bg-slate-800 border border-slate-700 text-slate-300 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500">
+          {STATUS_FILTERS.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
+        </select>
+        <select value={typeF} onChange={e => setTypeF(e.target.value)} className="bg-slate-800 border border-slate-700 text-slate-300 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500">
+          {TYPE_OPTS.map(t => <option key={t} value={t}>{t === 'TODOS' ? 'Todos' : t}</option>)}
+        </select>
+      </div>
+
+      <div className="grid grid-cols-5 gap-3">
+        {STATUS_ORDER.map(s => (
+          <button key={s} onClick={() => setStatusF(s === statusF ? 'TODOS' : s)} className={`cursor-pointer rounded-xl p-3 text-center border transition-all ${statusF === s ? 'border-amber-500/50 bg-amber-500/5' : 'border-slate-700 bg-slate-800 hover:border-slate-600'}`}>
+            <div className={`text-xl font-bold ${STATUS_CFG[s].split(' ')[1]}`}>{rooms.filter(r => r.estado === s).length}</div>
+            <div className="text-slate-400 text-xs mt-0.5">{STATUS_TXT[s]}</div>
+          </button>
+        ))}
+      </div>
+
+      <div className="bg-slate-800 border border-slate-700 rounded-2xl overflow-hidden">
+        <table className="w-full">
+          <thead>
+            <tr className="border-b border-slate-700">
+              {['N° Hab.', 'Tipo', 'Piso', 'Capacidad', 'Precio/noche', 'Estado', 'Acciones'].map(h => (
+                <th key={h} className="text-left text-xs font-medium text-slate-500 px-5 py-3.5">{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rooms.map(room => (
+              <tr key={room.id} className="border-b border-slate-700/50 hover:bg-slate-700/30 transition-colors">
+                <td className="px-5 py-3.5">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 bg-slate-700 rounded-lg flex items-center justify-center">
+                      <BedDouble size={13} className="text-slate-400" />
+                    </div>
+                    <span className="text-white font-semibold text-sm">{room.numero}</span>
+                  </div>
+                </td>
+                <td className="px-5 py-3.5 text-slate-300 text-sm">{room.tipo}</td>
+                <td className="px-5 py-3.5 text-slate-400 text-sm">Piso {room.piso}</td>
+                <td className="px-5 py-3.5 text-slate-400 text-sm">{room.capacidad} pers.</td>
+                <td className="px-5 py-3.5 text-white font-medium text-sm">S/ {room.precio.toFixed(2)}</td>
+                <td className="px-5 py-3.5">
+                  <select
+                    value={room.estado}
+                    onChange={e => handleStatusChange(room.id, e.target.value as EstadoHabitacion)}
+                    className={`text-xs px-2.5 py-1.5 rounded-full font-medium transition-colors border-0 cursor-pointer outline-none ${STATUS_CFG[room.estado]}`}
+                  >
+                    {STATUS_ORDER.map(s => (
+                      <option key={s} value={s} className="text-slate-300 bg-slate-800">{STATUS_TXT[s]}</option>
+                    ))}
+                  </select>
+                </td>
+                <td className="px-5 py-3.5">
+                  <div className="flex items-center gap-1">
+                    <button onClick={() => setEditingRoom(room)} className="cursor-pointer p-1.5 rounded-lg text-slate-500 hover:text-blue-400 hover:bg-blue-500/10 transition-colors"><Edit2 size={13} /></button>
+                    <button onClick={() => handleDelete(room.id)} className="cursor-pointer p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"><Trash2 size={13} /></button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+            {rooms.length === 0 && (
+              <tr>
+                <td colSpan={7} className="text-center text-slate-500 py-10 text-sm">No hay habitaciones que coincidan</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+        <Pagination page={page} totalPages={totalPages} totalItems={totalItems}
+          pageSize={size} onPageChange={setPage} onPageSizeChange={setSize} />
+      </div>
+
+      {editingRoom !== undefined && (
+        <RoomModal
+          room={editingRoom}
+          onClose={() => setEditingRoom(undefined)}
+          onSave={async (input) => {
+            try {
+              if (editingRoom) {
+                await editarMutation({ variables: { id: editingRoom.id, input } })
+              } else {
+                await crearMutation({ variables: { input } })
+              }
+              setEditingRoom(undefined)
+            } catch (e) { toast.error(e instanceof Error ? e.message : 'Error al guardar habitación') }
+          }}
+        />
+      )}
+
+    </div>
+  )
+}
+
+function RoomModal({
+  room, onClose, onSave,
+}: {
+  room: HabitacionResponse | null
+  onClose: () => void
+  onSave: (input: {
+    numero: string; tipo: string; piso: number; capacidad: number
+    precio: number; descripcion?: string; estado?: EstadoHabitacion
+  }) => void
+}) {
+  const [numero, setNumero] = useState(room?.numero ?? '')
+  const [tipo, setTipo] = useState(room?.tipo ?? 'Simple')
+  const [piso, setPiso] = useState(room?.piso ?? 1)
+  const [capacidad, setCapacidad] = useState(room?.capacidad ?? 1)
+  const [precio, setPrecio] = useState(room?.precio ?? 100)
+  const [descripcion, setDescripcion] = useState(room?.descripcion ?? '')
+  const [estado, setEstado] = useState<EstadoHabitacion>(room?.estado ?? 'DISPONIBLE')
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+      <div className="bg-slate-800 border border-slate-700 rounded-2xl p-6 w-full max-w-md mx-4 shadow-2xl">
+        <div className="flex items-center justify-between mb-5">
+          <h3 className="text-white font-bold text-lg">{room ? 'Editar Habitación' : 'Nueva Habitación'}</h3>
+          <button onClick={onClose} className="cursor-pointer text-slate-500 hover:text-white transition-colors"><X size={20} /></button>
+        </div>
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-medium text-slate-400 mb-1.5">N° Habitación</label>
+              <input value={numero} onChange={e => setNumero(e.target.value)} className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500 transition-colors" placeholder="101" />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-400 mb-1.5">Piso</label>
+              <input value={piso} onChange={e => setPiso(Number(e.target.value))} type="number" className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500 transition-colors" />
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-400 mb-1.5">Tipo</label>
+            <select value={tipo} onChange={e => setTipo(e.target.value)} className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500 transition-colors">
+              {TYPE_OPTS.filter(t => t !== 'TODOS').map(t => <option key={t}>{t}</option>)}
+            </select>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-medium text-slate-400 mb-1.5">Capacidad</label>
+              <input value={capacidad} onChange={e => setCapacidad(Number(e.target.value))} type="number" className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500 transition-colors" />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-400 mb-1.5">Precio/noche (S/)</label>
+              <input value={precio} onChange={e => setPrecio(Number(e.target.value))} type="number" className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500 transition-colors" />
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-400 mb-1.5">Estado</label>
+            <select value={estado} onChange={e => setEstado(e.target.value as EstadoHabitacion)} className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500 transition-colors">
+              {STATUS_ORDER.map(s => <option key={s} value={s}>{STATUS_TXT[s]}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-400 mb-1.5">Descripción</label>
+            <textarea value={descripcion} onChange={e => setDescripcion(e.target.value)} rows={2} className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500 transition-colors resize-none" />
+          </div>
+        </div>
+        <div className="flex gap-3 mt-6">
+          <button onClick={onClose} className="cursor-pointer flex-1 bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium py-2.5 rounded-xl transition-colors">Cancelar</button>
+          <button
+            onClick={() => onSave({ numero, tipo, piso, capacidad, precio, descripcion, estado })}
+            disabled={!numero || !tipo}
+            className="cursor-pointer flex-1 bg-amber-500 hover:bg-amber-400 disabled:bg-amber-500/60 text-white text-sm font-semibold py-2.5 rounded-xl transition-all active:scale-95"
+          >
+            {room ? 'Guardar cambios' : 'Crear habitación'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

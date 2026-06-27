@@ -1,0 +1,53 @@
+mutation CrearEmpleado($input: EmpleadoInput!) {
+  crearEmpleado(input: $input) {
+    id
+    nombre
+    apellido
+    cargo
+    turno
+    telefono
+    salario
+    activo
+    usuario {
+      id
+      username
+      email
+    }
+  }
+}
+
+mutation EditarEmpleado($id: ID!, $input: EmpleadoInput!) {
+  editarEmpleado(id: $id, input: $input) {
+    id
+    nombre
+    apellido
+    cargo
+    turno
+    telefono
+    salario
+    activo
+    usuario {
+      id
+      username
+      email
+    }
+  }
+}
+
+mutation EliminarEmpleado($id: ID!) {
+  eliminarEmpleado(id: $id)
+}
+
+mutation AsignarUsuarioAEmpleado($empleadoId: ID!, $usuarioId: ID!) {
+  asignarUsuarioAEmpleado(empleadoId: $empleadoId, usuarioId: $usuarioId) {
+    id
+    nombre
+    apellido
+    cargo
+    usuario {
+      id
+      username
+      email
+    }
+  }
+}

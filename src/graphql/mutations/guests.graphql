@@ -1,0 +1,29 @@
+mutation CrearHuesped($input: HuespedInput!) {
+  crearHuesped(input: $input) {
+    id
+    nombre
+    apellido
+    tipoDocumento
+    numeroDocumento
+    email
+    telefono
+    nacionalidad
+  }
+}
+
+mutation EditarHuesped($id: ID!, $input: HuespedInput!) {
+  editarHuesped(id: $id, input: $input) {
+    id
+    nombre
+    apellido
+    tipoDocumento
+    numeroDocumento
+    email
+    telefono
+    nacionalidad
+  }
+}
+
+mutation EliminarHuesped($id: ID!) {
+  eliminarHuesped(id: $id)
+}

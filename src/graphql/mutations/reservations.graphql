@@ -1,0 +1,34 @@
+mutation CrearReserva($input: ReservaInput!) {
+  crearReserva(input: $input) {
+    id
+    huespedNombre
+    habitacionNumero
+    checkIn
+    checkOut
+    estado
+    numeroPersonas
+    totalPagar
+  }
+}
+
+mutation CheckinReserva($id: ID!, $metodoPago: MetodoPago!) {
+  checkinReserva(id: $id, metodoPago: $metodoPago) {
+    id
+    estado
+    fechaCheckIn
+  }
+}
+
+mutation CheckoutReserva($id: ID!) {
+  checkoutReserva(id: $id) {
+    id
+    estado
+  }
+}
+
+mutation CancelarReserva($id: ID!) {
+  cancelarReserva(id: $id) {
+    id
+    estado
+  }
+}

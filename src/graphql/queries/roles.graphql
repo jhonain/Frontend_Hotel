@@ -1,0 +1,22 @@
+query Roles {
+  roles {
+    id
+    nombre
+    descripcion
+    permisos {
+      id
+      codigo
+      modulo
+      descripcion
+    }
+  }
+}
+
+query Permisos {
+  permisos {
+    id
+    codigo
+    modulo
+    descripcion
+  }
+}

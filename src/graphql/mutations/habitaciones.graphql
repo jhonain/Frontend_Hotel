@@ -1,0 +1,36 @@
+mutation CrearHabitacion($input: HabitacionInput!) {
+  crearHabitacion(input: $input) {
+    id
+    numero
+    tipo
+    piso
+    capacidad
+    precio
+    estado
+    descripcion
+  }
+}
+
+mutation EditarHabitacion($id: ID!, $input: HabitacionInput!) {
+  editarHabitacion(id: $id, input: $input) {
+    id
+    numero
+    tipo
+    piso
+    capacidad
+    precio
+    estado
+    descripcion
+  }
+}
+
+mutation EliminarHabitacion($id: ID!) {
+  eliminarHabitacion(id: $id)
+}
+
+mutation CambiarEstadoHabitacion($id: ID!, $estado: EstadoHabitacion!) {
+  cambiarEstadoHabitacion(id: $id, estado: $estado) {
+    id
+    estado
+  }
+}

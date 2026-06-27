@@ -1,0 +1,36 @@
+query Empleados {
+  empleados {
+    id
+    nombre
+    apellido
+    cargo
+    turno
+    telefono
+    salario
+    activo
+    fechaContratacion
+    usuario {
+      id
+      username
+      email
+    }
+  }
+}
+
+query EmpleadosActivos {
+  empleadosActivos {
+    id
+    nombre
+    apellido
+    cargo
+    turno
+    telefono
+    salario
+    activo
+    usuario {
+      id
+      username
+      email
+    }
+  }
+}

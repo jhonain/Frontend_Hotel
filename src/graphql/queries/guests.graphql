@@ -1,0 +1,12 @@
+query Huespedes {
+  huespedes {
+    id
+    nombre
+    apellido
+    tipoDocumento
+    numeroDocumento
+    email
+    telefono
+    nacionalidad
+  }
+}

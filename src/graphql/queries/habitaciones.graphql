@@ -1,0 +1,13 @@
+query Habitaciones {
+  habitaciones {
+    id
+    numero
+    tipo
+    piso
+    capacidad
+    precio
+    estado
+    descripcion
+    imagenUrl
+  }
+}
