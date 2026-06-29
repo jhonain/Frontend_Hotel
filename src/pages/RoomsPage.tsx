@@ -148,7 +148,7 @@ export default function RoomsPage() {
         <table className="w-full">
           <thead>
             <tr className="border-b border-slate-700">
-              {['N° Hab.', 'Tipo', 'Piso', 'Capacidad', 'Precio/noche', 'Estado', 'Acciones'].map(h => (
+              {['N° Hab.', 'Tipo', 'Piso', 'Capacidad', 'Precio/noche', 'Estado', 'Imagen', 'Acciones'].map(h => (
                 <th key={h} className="text-left text-xs font-medium text-slate-500 px-5 py-3.5">{h}</th>
               ))}
             </tr>
@@ -180,6 +180,15 @@ export default function RoomsPage() {
                   </select>
                 </td>
                 <td className="px-5 py-3.5">
+                  {room.imagenUrl ? (
+                    <img src={room.imagenUrl} alt="" className="w-12 h-8 rounded-lg object-cover" />
+                  ) : (
+                    <div className="w-12 h-8 rounded-lg bg-slate-700 flex items-center justify-center">
+                      <BedDouble size={12} className="text-slate-500" />
+                    </div>
+                  )}
+                </td>
+                <td className="px-5 py-3.5">
                   <div className="flex items-center gap-1">
                     <button onClick={() => setEditingRoom(room)} className="cursor-pointer p-1.5 rounded-lg text-slate-500 hover:text-blue-400 hover:bg-blue-500/10 transition-colors"><Edit2 size={13} /></button>
                     <button onClick={() => handleDelete(room.id)} className="cursor-pointer p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"><Trash2 size={13} /></button>
@@ -189,7 +198,7 @@ export default function RoomsPage() {
             ))}
             {rooms.length === 0 && (
               <tr>
-                <td colSpan={7} className="text-center text-slate-500 py-10 text-sm">No hay habitaciones que coincidan</td>
+                <td colSpan={8} className="text-center text-slate-500 py-10 text-sm">No hay habitaciones que coincidan</td>
               </tr>
             )}
           </tbody>
@@ -226,7 +235,7 @@ function RoomModal({
   onClose: () => void
   onSave: (input: {
     numero: string; tipo: string; piso: number; capacidad: number
-    precio: number; descripcion?: string; estado?: EstadoHabitacion
+    precio: number; descripcion?: string; estado?: EstadoHabitacion; imagenUrl?: string
   }) => void
 }) {
   const [numero, setNumero] = useState(room?.numero ?? '')
@@ -235,6 +244,8 @@ function RoomModal({
   const [capacidad, setCapacidad] = useState(room?.capacidad ?? 1)
   const [precio, setPrecio] = useState(room?.precio ?? 100)
   const [descripcion, setDescripcion] = useState(room?.descripcion ?? '')
+  const [imagenUrl, setImagenUrl] = useState(room?.imagenUrl ?? '')
+  const [uploading, setUploading] = useState(false)
   const [estado, setEstado] = useState<EstadoHabitacion>(room?.estado ?? 'DISPONIBLE')
 
   return (
@@ -281,11 +292,37 @@ function RoomModal({
             <label className="block text-xs font-medium text-slate-400 mb-1.5">Descripción</label>
             <textarea value={descripcion} onChange={e => setDescripcion(e.target.value)} rows={2} className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500 transition-colors resize-none" />
           </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-400 mb-1.5">Imagen</label>
+            <div className="flex items-center gap-3">
+              <label className="cursor-pointer flex-1 bg-slate-900 border border-slate-600 border-dashed hover:border-amber-500 text-slate-400 text-sm rounded-xl px-3 py-2.5 transition-colors text-center">
+                {uploading ? 'Subiendo...' : 'Seleccionar imagen'}
+                <input type="file" accept="image/*" className="hidden" disabled={uploading} onChange={async e => {
+                  const file = e.target.files?.[0]
+                  if (!file) return
+                  setUploading(true)
+                  try {
+                    const formData = new FormData()
+                    formData.append('file', file)
+                    const res = await fetch('/api/upload/imagen', { method: 'POST', body: formData })
+                    const data = await res.json()
+                    if (data.url) setImagenUrl(data.url)
+                  } catch { } finally { setUploading(false) }
+                }} />
+              </label>
+              {imagenUrl && (
+                <button onClick={() => setImagenUrl('')} className="cursor-pointer text-xs text-red-400 hover:text-red-300">Quitar</button>
+              )}
+            </div>
+            {imagenUrl && (
+              <img src={imagenUrl} alt="" className="mt-2 w-full h-24 rounded-xl object-cover" />
+            )}
+          </div>
         </div>
         <div className="flex gap-3 mt-6">
           <button onClick={onClose} className="cursor-pointer flex-1 bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium py-2.5 rounded-xl transition-colors">Cancelar</button>
           <button
-            onClick={() => onSave({ numero, tipo, piso, capacidad, precio, descripcion, estado })}
+            onClick={() => onSave({ numero, tipo, piso, capacidad, precio, descripcion, estado, imagenUrl: imagenUrl || undefined })}
             disabled={!numero || !tipo}
             className="cursor-pointer flex-1 bg-amber-500 hover:bg-amber-400 disabled:bg-amber-500/60 text-white text-sm font-semibold py-2.5 rounded-xl transition-all active:scale-95"
           >

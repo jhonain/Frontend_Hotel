@@ -11,6 +11,7 @@ export const CREAR_HABITACION_MUTATION = gql`
       precio
       estado
       descripcion
+      imagenUrl
     }
   }
 `
@@ -26,6 +27,7 @@ export const EDITAR_HABITACION_MUTATION = gql`
       precio
       estado
       descripcion
+      imagenUrl
     }
   }
 `
