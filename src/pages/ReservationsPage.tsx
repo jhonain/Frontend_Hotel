@@ -470,8 +470,8 @@ function NewReservaModal({
             onClick={() => onSave({
               huespedId,
               habitacionId,
-              checkIn,
-              checkOut,
+              checkIn: checkIn.replace('T', ' '),
+              checkOut: checkOut.replace('T', ' '),
               numeroPersonas: personas,
               empleadoId,
             }, metodoPago)}
