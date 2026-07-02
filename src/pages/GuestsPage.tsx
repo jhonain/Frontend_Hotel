@@ -315,7 +315,7 @@ function GuestFormModal({
           </div>
           <div><label className="block text-xs font-medium text-slate-400 mb-1.5">Email</label><input value={email} onChange={e => setEmail(e.target.value)} type="email" className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500" placeholder="correo@email.com" /></div>
           <div className="grid grid-cols-2 gap-4">
-            <div><label className="block text-xs font-medium text-slate-400 mb-1.5">Teléfono</label><input value={telefono} onChange={e => setTelefono(e.target.value)} className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500" placeholder="987654321" /></div>
+            <div><label className="block text-xs font-medium text-slate-400 mb-1.5">Teléfono</label><input value={telefono} onChange={e => setTelefono(e.target.value)} maxLength={9} minLength={8} className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500" placeholder="987654321" /></div>
             <div><label className="block text-xs font-medium text-slate-400 mb-1.5">Nacionalidad</label><input value={nacionalidad} onChange={e => setNacionalidad(e.target.value)} className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500" placeholder="Peruana" /></div>
           </div>
         </div>

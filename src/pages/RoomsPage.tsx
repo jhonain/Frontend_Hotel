@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useQuery, useMutation } from '@apollo/client/react'
-import { Plus, Search, BedDouble, Edit2, Trash2, X, Loader2 } from 'lucide-react'
+import { Plus, Search, BedDouble, Edit2, Trash2, X, Loader2, LayoutGrid, List } from 'lucide-react'
 import { useToast } from '../components/ui/Toast'
 import { HABITACIONES_QUERY, HABITACIONES_PAGINADAS_QUERY } from '../graphql/queries/habitaciones'
 import {
@@ -57,6 +57,7 @@ export default function RoomsPage() {
   const [statusF, setStatusF] = useState<EstadoHabitacion | 'TODOS'>('TODOS')
   const [typeF, setTypeF] = useState('TODOS')
   const [editingRoom, setEditingRoom] = useState<HabitacionResponse | null | undefined>(undefined)
+  const [view, setView] = useState<'list' | 'grid'>('list')
   const [page, setPage] = useState(0)
   const [size, setSize] = useState(20)
 
@@ -117,9 +118,19 @@ export default function RoomsPage() {
           <h1 className="text-xl font-bold text-white">Gestión de Habitaciones</h1>
           <p className="text-slate-400 text-sm mt-0.5">{totalItems} habitaciones registradas</p>
         </div>
-        <button onClick={() => setEditingRoom(null)} className="cursor-pointer flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-all active:scale-95">
-          <Plus size={15} />Nueva Habitación
-        </button>
+        <div className="flex items-center gap-2">
+          <div className="flex bg-slate-800 border border-slate-700 rounded-xl p-1">
+            {(['list', 'grid'] as const).map(v => (
+              <button key={v} onClick={() => setView(v)} className={`cursor-pointer flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${view === v ? 'bg-amber-500 text-white' : 'text-slate-400 hover:text-white'}`}>
+                {v === 'list' ? <List size={13} /> : <LayoutGrid size={13} />}
+                {v === 'list' ? 'Lista' : 'Cuadrícula'}
+              </button>
+            ))}
+          </div>
+          <button onClick={() => setEditingRoom(null)} className="cursor-pointer flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-all active:scale-95">
+            <Plus size={15} />Nueva Habitación
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-3">
@@ -144,68 +155,134 @@ export default function RoomsPage() {
         ))}
       </div>
 
-      <div className="bg-slate-800 border border-slate-700 rounded-2xl overflow-hidden">
-        <table className="w-full">
-          <thead>
-            <tr className="border-b border-slate-700">
-              {['N° Hab.', 'Tipo', 'Piso', 'Capacidad', 'Precio/noche', 'Estado', 'Imagen', 'Acciones'].map(h => (
-                <th key={h} className="text-left text-xs font-medium text-slate-500 px-5 py-3.5">{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rooms.map(room => (
-              <tr key={room.id} className="border-b border-slate-700/50 hover:bg-slate-700/30 transition-colors">
-                <td className="px-5 py-3.5">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 bg-slate-700 rounded-lg flex items-center justify-center">
-                      <BedDouble size={13} className="text-slate-400" />
+      {view === 'list' ? (
+        <div className="bg-slate-800 border border-slate-700 rounded-2xl overflow-hidden">
+          <table className="w-full">
+            <thead>
+              <tr className="border-b border-slate-700">
+                {['N° Hab.', 'Tipo', 'Piso', 'Capacidad', 'Precio/noche', 'Estado', 'Imagen', 'Acciones'].map(h => (
+                  <th key={h} className="text-left text-xs font-medium text-slate-500 px-5 py-3.5">{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rooms.map(room => (
+                <tr key={room.id} className="border-b border-slate-700/50 hover:bg-slate-700/30 transition-colors">
+                  <td className="px-5 py-3.5">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 bg-slate-700 rounded-lg flex items-center justify-center">
+                        <BedDouble size={13} className="text-slate-400" />
+                      </div>
+                      <span className="text-white font-semibold text-sm">{room.numero}</span>
                     </div>
-                    <span className="text-white font-semibold text-sm">{room.numero}</span>
+                  </td>
+                  <td className="px-5 py-3.5 text-slate-300 text-sm">{room.tipo}</td>
+                  <td className="px-5 py-3.5 text-slate-400 text-sm">Piso {room.piso}</td>
+                  <td className="px-5 py-3.5 text-slate-400 text-sm">{room.capacidad} pers.</td>
+                  <td className="px-5 py-3.5 text-white font-medium text-sm">S/ {room.precio.toFixed(2)}</td>
+                  <td className="px-5 py-3.5">
+                    <select
+                      value={room.estado}
+                      onChange={e => handleStatusChange(room.id, e.target.value as EstadoHabitacion)}
+                      disabled={room.estado === 'OCUPADA'}
+                      className={`text-xs px-2.5 py-1.5 rounded-full font-medium transition-colors border-0 outline-none ${room.estado === 'OCUPADA' ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'} ${STATUS_CFG[room.estado]}`}
+                    >
+                      {STATUS_ORDER.map(s => (
+                        <option key={s} value={s} className="text-slate-300 bg-slate-800">{STATUS_TXT[s]}</option>
+                      ))}
+                    </select>
+                  </td>
+                  <td className="px-5 py-3.5">
+                    {room.imagenUrl ? (
+                      <img src={room.imagenUrl} alt="" className="w-12 h-8 rounded-lg object-cover" />
+                    ) : (
+                      <div className="w-12 h-8 rounded-lg bg-slate-700 flex items-center justify-center">
+                        <BedDouble size={12} className="text-slate-500" />
+                      </div>
+                    )}
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <div className="flex items-center gap-1">
+                      <button onClick={() => setEditingRoom(room)} className={`cursor-pointer p-1.5 rounded-lg transition-colors ${room.estado === 'OCUPADA' ? 'opacity-30 pointer-events-none' : 'text-slate-500 hover:text-blue-400 hover:bg-blue-500/10'}`}><Edit2 size={13} /></button>
+                      <button onClick={() => handleDelete(room.id)} className="cursor-pointer p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"><Trash2 size={13} /></button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {rooms.length === 0 && (
+                <tr>
+                  <td colSpan={8} className="text-center text-slate-500 py-10 text-sm">No hay habitaciones que coincidan</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+          <Pagination page={page} totalPages={totalPages} totalItems={totalItems}
+            pageSize={size} onPageChange={setPage} onPageSizeChange={setSize} />
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {rooms.map(room => (
+            <div key={room.id} className="bg-slate-800 border border-slate-700 rounded-2xl overflow-hidden hover:border-slate-600 transition-colors group">
+              <div className="relative h-40 overflow-hidden">
+                {room.imagenUrl ? (
+                  <img src={room.imagenUrl} alt={room.numero} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center">
+                    <BedDouble size={40} className="text-slate-600" />
                   </div>
-                </td>
-                <td className="px-5 py-3.5 text-slate-300 text-sm">{room.tipo}</td>
-                <td className="px-5 py-3.5 text-slate-400 text-sm">Piso {room.piso}</td>
-                <td className="px-5 py-3.5 text-slate-400 text-sm">{room.capacidad} pers.</td>
-                <td className="px-5 py-3.5 text-white font-medium text-sm">S/ {room.precio.toFixed(2)}</td>
-                <td className="px-5 py-3.5">
+                )}
+                <div className="absolute top-2 left-2">
+                  <span className={`text-xs px-2 py-1 rounded-full font-semibold flex items-center gap-1.5 ${STATUS_CFG[room.estado]} bg-slate-900/80 backdrop-blur-sm`}>
+                    <span className={`w-1.5 h-1.5 rounded-full ${STATUS_CFG[room.estado].split(' ')[1]}`} />
+                    {STATUS_TXT[room.estado]}
+                  </span>
+                </div>
+                <div className={`absolute top-2 right-2 ${room.estado === 'OCUPADA' ? 'opacity-0' : 'opacity-0 group-hover:opacity-100'} transition`}>
+                  <button onClick={() => setEditingRoom(room)} className="cursor-pointer w-7 h-7 bg-slate-900/80 backdrop-blur-sm rounded-lg flex items-center justify-center text-slate-400 hover:text-amber-400 transition-colors">
+                    <Edit2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+              <div className="p-4">
+                <div className="flex items-start justify-between mb-1">
+                  <div>
+                    <p className="font-bold text-white text-lg">Hab. {room.numero}</p>
+                    <p className="text-xs text-slate-500">{room.tipo} · Piso {room.piso}</p>
+                  </div>
+                  <p className="text-lg font-bold text-amber-400">S/ {room.precio.toFixed(2)}<span className="text-xs text-slate-500 font-normal">/noche</span></p>
+                </div>
+                <div className="flex items-center gap-3 mt-2 text-xs text-slate-500">
+                  <span className="flex items-center gap-1">
+                    <BedDouble className="w-3.5 h-3.5" />
+                    {room.capacidad} {room.capacidad === 1 ? 'persona' : 'personas'}
+                  </span>
+                </div>
+                <div className="mt-3">
                   <select
                     value={room.estado}
                     onChange={e => handleStatusChange(room.id, e.target.value as EstadoHabitacion)}
-                    className={`text-xs px-2.5 py-1.5 rounded-full font-medium transition-colors border-0 cursor-pointer outline-none ${STATUS_CFG[room.estado]}`}
+                    disabled={room.estado === 'OCUPADA'}
+                    className={`w-full text-xs px-3 py-2 rounded-xl font-medium transition-colors border border-slate-600 outline-none ${room.estado === 'OCUPADA' ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'} ${STATUS_CFG[room.estado]}`}
                   >
                     {STATUS_ORDER.map(s => (
                       <option key={s} value={s} className="text-slate-300 bg-slate-800">{STATUS_TXT[s]}</option>
                     ))}
                   </select>
-                </td>
-                <td className="px-5 py-3.5">
-                  {room.imagenUrl ? (
-                    <img src={room.imagenUrl} alt="" className="w-12 h-8 rounded-lg object-cover" />
-                  ) : (
-                    <div className="w-12 h-8 rounded-lg bg-slate-700 flex items-center justify-center">
-                      <BedDouble size={12} className="text-slate-500" />
-                    </div>
-                  )}
-                </td>
-                <td className="px-5 py-3.5">
-                  <div className="flex items-center gap-1">
-                    <button onClick={() => setEditingRoom(room)} className="cursor-pointer p-1.5 rounded-lg text-slate-500 hover:text-blue-400 hover:bg-blue-500/10 transition-colors"><Edit2 size={13} /></button>
-                    <button onClick={() => handleDelete(room.id)} className="cursor-pointer p-1.5 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"><Trash2 size={13} /></button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-            {rooms.length === 0 && (
-              <tr>
-                <td colSpan={8} className="text-center text-slate-500 py-10 text-sm">No hay habitaciones que coincidan</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+                </div>
+              </div>
+            </div>
+          ))}
+          {rooms.length === 0 && (
+            <div className="col-span-full text-center text-slate-500 py-10 text-sm bg-slate-800 border border-slate-700 rounded-2xl">
+              No hay habitaciones que coincidan
+            </div>
+          )}
+        </div>
+      )}
+      {view === 'grid' && rooms.length > 0 && (
         <Pagination page={page} totalPages={totalPages} totalItems={totalItems}
           pageSize={size} onPageChange={setPage} onPageSizeChange={setSize} />
-      </div>
+      )}
 
       {editingRoom !== undefined && (
         <RoomModal
