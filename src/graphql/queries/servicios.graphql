@@ -1,0 +1,10 @@
+query ServiciosAdicionales {
+  serviciosAdicionales {
+    id
+    nombre
+    descripcion
+    precio
+    categoria
+    disponible
+  }
+}

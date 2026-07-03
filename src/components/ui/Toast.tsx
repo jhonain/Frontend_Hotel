@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useCallback, type ReactNode } from 'react'
+import { createContext, useState, useCallback, type ReactNode } from 'react'
 
 type ToastType = 'success' | 'error' | 'info'
 
@@ -16,7 +16,8 @@ interface ToastContextType {
   }
 }
 
-const ToastContext = createContext<ToastContextType | undefined>(undefined)
+// eslint-disable-next-line react-refresh/only-export-components
+export const ToastContext = createContext<ToastContextType | undefined>(undefined)
 
 let nextId = 0
 
@@ -77,8 +78,4 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   )
 }
 
-export function useToast() {
-  const ctx = useContext(ToastContext)
-  if (!ctx) throw new Error('useToast must be used within ToastProvider')
-  return ctx.toast
-}
+

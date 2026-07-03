@@ -14,6 +14,7 @@ export interface AuthState {
   loading: boolean
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext<AuthState | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -31,6 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (token && data?.me) {
       const decoded = decodeHotelToken(token)
       if (decoded) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setUser({
           username: data.me.username,
           email: data.me.email,
@@ -44,6 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (error) {
       removeToken()
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setTokenState(null)
       setUser(null)
     }

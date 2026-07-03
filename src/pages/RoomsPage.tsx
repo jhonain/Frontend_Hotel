@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useQuery, useMutation } from '@apollo/client/react'
 import { Plus, Search, BedDouble, Edit2, Trash2, X, Loader2, LayoutGrid, List } from 'lucide-react'
-import { useToast } from '../components/ui/Toast'
+import { useToast } from '../components/ui/useToast'
 import { HABITACIONES_QUERY, HABITACIONES_PAGINADAS_QUERY } from '../graphql/queries/habitaciones'
 import {
   CREAR_HABITACION_MUTATION,
@@ -94,8 +94,6 @@ export default function RoomsPage() {
   const totalItems = isFiltering ? allFiltered.length : (paginatedData?.habitacionesPaginadas.totalItems ?? 0)
   const totalPages = isFiltering ? Math.ceil(allFiltered.length / size) : (paginatedData?.habitacionesPaginadas.totalPages ?? 0)
 
-  useEffect(() => { setPage(0) }, [search, statusF, typeF])
-
   const handleDelete = async (id: string) => {
     if (!window.confirm('¿Eliminar esta habitación?')) return
     try {
@@ -136,12 +134,12 @@ export default function RoomsPage() {
       <div className="flex flex-wrap gap-3">
         <div className="relative flex-1 min-w-48">
           <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
-          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar por número o tipo..." className="w-full bg-slate-800 border border-slate-700 text-white text-sm rounded-xl pl-10 pr-4 py-2.5 focus:outline-none focus:border-amber-500 transition-colors" />
+          <input value={search} onChange={e => { setSearch(e.target.value); setPage(0) }} placeholder="Buscar por número o tipo..." className="w-full bg-slate-800 border border-slate-700 text-white text-sm rounded-xl pl-10 pr-4 py-2.5 focus:outline-none focus:border-amber-500 transition-colors" />
         </div>
-        <select value={statusF} onChange={e => setStatusF(e.target.value as EstadoHabitacion | 'TODOS')} className="bg-slate-800 border border-slate-700 text-slate-300 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500">
+        <select value={statusF} onChange={e => { setStatusF(e.target.value as EstadoHabitacion | 'TODOS'); setPage(0) }} className="bg-slate-800 border border-slate-700 text-slate-300 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500">
           {STATUS_FILTERS.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
         </select>
-        <select value={typeF} onChange={e => setTypeF(e.target.value)} className="bg-slate-800 border border-slate-700 text-slate-300 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500">
+        <select value={typeF} onChange={e => { setTypeF(e.target.value); setPage(0) }} className="bg-slate-800 border border-slate-700 text-slate-300 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500">
           {TYPE_OPTS.map(t => <option key={t} value={t}>{t === 'TODOS' ? 'Todos' : t}</option>)}
         </select>
       </div>
@@ -384,7 +382,7 @@ function RoomModal({
                     const res = await fetch('/api/upload/imagen', { method: 'POST', body: formData })
                     const data = await res.json()
                     if (data.url) setImagenUrl(data.url)
-                  } catch { } finally { setUploading(false) }
+                  } catch { /* error silencioso */ } finally { setUploading(false) }
                 }} />
               </label>
               {imagenUrl && (

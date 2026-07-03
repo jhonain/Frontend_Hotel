@@ -9,6 +9,14 @@ export type Scalars = {
   Float: { input: number; output: number; }
 };
 
+export type CajaPage = {
+  __typename?: 'CajaPage';
+  currentPage: Scalars['Int']['output'];
+  items: Array<CajaResponse>;
+  totalItems: Scalars['Int']['output'];
+  totalPages: Scalars['Int']['output'];
+};
+
 export type CajaResponse = {
   __typename?: 'CajaResponse';
   codigo: Scalars['String']['output'];
@@ -32,10 +40,47 @@ export type Cargo =
   | 'RECEPCIONISTA'
   | 'SUPERADMIN';
 
+export type CategoriaServicio =
+  | 'ALIMENTACION'
+  | 'GIMNASIO'
+  | 'LAVANDERIA'
+  | 'OTROS'
+  | 'SPA'
+  | 'WIFI';
+
 export type EgresoInput = {
   cajaId: Scalars['ID']['input'];
   concepto: Scalars['String']['input'];
   monto: Scalars['Float']['input'];
+};
+
+export type EmisorInput = {
+  claveSol?: InputMaybe<Scalars['String']['input']>;
+  departamento?: InputMaybe<Scalars['String']['input']>;
+  direccion?: InputMaybe<Scalars['String']['input']>;
+  distrito?: InputMaybe<Scalars['String']['input']>;
+  nombreComercial?: InputMaybe<Scalars['String']['input']>;
+  porcentajeIgv?: InputMaybe<Scalars['Float']['input']>;
+  provincia?: InputMaybe<Scalars['String']['input']>;
+  razonSocial: Scalars['String']['input'];
+  ruc: Scalars['String']['input'];
+  ubigeo?: InputMaybe<Scalars['String']['input']>;
+  usuarioSol?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type EmisorResponse = {
+  __typename?: 'EmisorResponse';
+  activo: Scalars['Boolean']['output'];
+  departamento?: Maybe<Scalars['String']['output']>;
+  direccion?: Maybe<Scalars['String']['output']>;
+  distrito?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  nombreComercial?: Maybe<Scalars['String']['output']>;
+  porcentajeIgv: Scalars['Float']['output'];
+  provincia?: Maybe<Scalars['String']['output']>;
+  razonSocial: Scalars['String']['output'];
+  ruc: Scalars['String']['output'];
+  ubigeo?: Maybe<Scalars['String']['output']>;
 };
 
 export type Empleado = {
@@ -72,6 +117,12 @@ export type EstadoCaja =
   | 'ABIERTA'
   | 'CERRADA';
 
+export type EstadoFacturaEnum =
+  | 'ACEPTADO'
+  | 'ANULADO'
+  | 'BORRADOR'
+  | 'RECHAZADO';
+
 export type EstadoHabitacion =
   | 'BLOQUEADA'
   | 'DISPONIBLE'
@@ -84,6 +135,51 @@ export type EstadoReserva =
   | 'CANCELADA'
   | 'COMPLETADA'
   | 'PENDIENTE';
+
+export type FacturaInput = {
+  clienteDireccion?: InputMaybe<Scalars['String']['input']>;
+  clienteNumeroDoc?: InputMaybe<Scalars['String']['input']>;
+  clienteRazonSocial?: InputMaybe<Scalars['String']['input']>;
+  clienteTipoDoc?: InputMaybe<Scalars['String']['input']>;
+  reservaId: Scalars['ID']['input'];
+  tipoComprobante: TipoComprobante;
+};
+
+export type FacturaPage = {
+  __typename?: 'FacturaPage';
+  currentPage: Scalars['Int']['output'];
+  items: Array<FacturaResponse>;
+  totalItems: Scalars['Int']['output'];
+  totalPages: Scalars['Int']['output'];
+};
+
+export type FacturaResponse = {
+  __typename?: 'FacturaResponse';
+  clienteNumeroDoc?: Maybe<Scalars['String']['output']>;
+  clienteRazonSocial?: Maybe<Scalars['String']['output']>;
+  clienteTipoDoc?: Maybe<Scalars['String']['output']>;
+  codigoSunat?: Maybe<Scalars['String']['output']>;
+  correlativo: Scalars['Int']['output'];
+  emisorId: Scalars['ID']['output'];
+  emisorRazonSocial: Scalars['String']['output'];
+  emisorRuc: Scalars['String']['output'];
+  estado: EstadoFacturaEnum;
+  fechaEmision: Scalars['String']['output'];
+  fechaVencimiento?: Maybe<Scalars['String']['output']>;
+  huespedId?: Maybe<Scalars['ID']['output']>;
+  id: Scalars['ID']['output'];
+  igv: Scalars['Float']['output'];
+  mensajeSunat?: Maybe<Scalars['String']['output']>;
+  metodoPago?: Maybe<MetodoPago>;
+  nombreXml?: Maybe<Scalars['String']['output']>;
+  numeroComprobante: Scalars['String']['output'];
+  opGravadas: Scalars['Float']['output'];
+  reservaId?: Maybe<Scalars['ID']['output']>;
+  serieCodigo: Scalars['String']['output'];
+  serieId: Scalars['ID']['output'];
+  tipoComprobante: TipoComprobante;
+  total: Scalars['Float']['output'];
+};
 
 export type HabitacionInput = {
   capacidad: Scalars['Int']['input'];
@@ -166,6 +262,14 @@ export type MetodoPago =
   | 'TRANSFERENCIA'
   | 'YAPE';
 
+export type MovimientoPage = {
+  __typename?: 'MovimientoPage';
+  currentPage: Scalars['Int']['output'];
+  items: Array<MovimientoResponse>;
+  totalItems: Scalars['Int']['output'];
+  totalPages: Scalars['Int']['output'];
+};
+
 export type MovimientoResponse = {
   __typename?: 'MovimientoResponse';
   cajaId: Scalars['ID']['output'];
@@ -189,6 +293,7 @@ export type Mutation = {
   cerrarCaja: CajaResponse;
   checkinReserva: ReservaResponse;
   checkoutReserva: ReservaResponse;
+  crearEmisor: EmisorResponse;
   crearEmpleado: Empleado;
   crearHabitacion: HabitacionResponse;
   crearHuesped: HuespedResponse;
@@ -197,18 +302,24 @@ export type Mutation = {
   crearReserva: ReservaResponse;
   /**  Roles */
   crearRol: Rol;
+  crearSerie: SerieResponse;
+  crearServicioAdicional: ServicioAdicionalResponse;
+  editarEmisor: EmisorResponse;
   editarEmpleado: Empleado;
   editarHabitacion: HabitacionResponse;
   editarHuesped: HuespedResponse;
   editarPermiso: Permiso;
   editarReserva: ReservaResponse;
   editarRol: Rol;
+  editarServicioAdicional: ServicioAdicionalResponse;
   eliminarEmpleado: Scalars['Boolean']['output'];
   eliminarHabitacion: Scalars['Boolean']['output'];
   eliminarHuesped: Scalars['Boolean']['output'];
   eliminarPermiso: Scalars['Boolean']['output'];
   eliminarReserva: Scalars['Boolean']['output'];
   eliminarRol: Scalars['Boolean']['output'];
+  eliminarServicioAdicional: Scalars['Boolean']['output'];
+  generarFactura: FacturaResponse;
   login: LoginResponse;
   logout: Scalars['Boolean']['output'];
   register: LoginResponse;
@@ -269,6 +380,11 @@ export type MutationCheckoutReservaArgs = {
 };
 
 
+export type MutationCrearEmisorArgs = {
+  input: EmisorInput;
+};
+
+
 export type MutationCrearEmpleadoArgs = {
   input: EmpleadoInput;
 };
@@ -299,6 +415,22 @@ export type MutationCrearReservaArgs = {
 export type MutationCrearRolArgs = {
   descripcion?: InputMaybe<Scalars['String']['input']>;
   nombre: Scalars['String']['input'];
+};
+
+
+export type MutationCrearSerieArgs = {
+  input: SerieInput;
+};
+
+
+export type MutationCrearServicioAdicionalArgs = {
+  input: ServicioAdicionalInput;
+};
+
+
+export type MutationEditarEmisorArgs = {
+  id: Scalars['ID']['input'];
+  input: EmisorInput;
 };
 
 
@@ -341,6 +473,12 @@ export type MutationEditarRolArgs = {
 };
 
 
+export type MutationEditarServicioAdicionalArgs = {
+  id: Scalars['ID']['input'];
+  input: ServicioAdicionalInput;
+};
+
+
 export type MutationEliminarEmpleadoArgs = {
   id: Scalars['ID']['input'];
 };
@@ -368,6 +506,16 @@ export type MutationEliminarReservaArgs = {
 
 export type MutationEliminarRolArgs = {
   id: Scalars['ID']['input'];
+};
+
+
+export type MutationEliminarServicioAdicionalArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationGenerarFacturaArgs = {
+  input: FacturaInput;
 };
 
 
@@ -425,13 +573,21 @@ export type Query = {
   cajas: Array<CajaResponse>;
   cajasPorEmpleado: Array<CajaResponse>;
   cajasPorFecha: Array<CajaResponse>;
+  cajasPorFechaPaginado: CajaPage;
   conteoReservasPorEmpleadoYFecha: Scalars['Int']['output'];
+  emisor?: Maybe<EmisorResponse>;
+  emisorActivo: EmisorResponse;
   empleado?: Maybe<Empleado>;
   empleados: Array<Empleado>;
   empleadosActivos: Array<Empleado>;
   empleadosConPagoPendiente: Array<Empleado>;
   empleadosPorCargo: Array<Empleado>;
   empleadosPorTurno: Array<Empleado>;
+  factura?: Maybe<FacturaResponse>;
+  facturaPorNumero?: Maybe<FacturaResponse>;
+  facturasPaginadas: FacturaPage;
+  facturasPorHuesped: Array<FacturaResponse>;
+  facturasPorReserva: Array<FacturaResponse>;
   filtrarHabitaciones: Array<HabitacionResponse>;
   habitacion?: Maybe<HabitacionResponse>;
   habitacionPorNumero?: Maybe<HabitacionResponse>;
@@ -445,6 +601,7 @@ export type Query = {
   huespedesPaginados: HuespedPage;
   me?: Maybe<Usuario>;
   movimientosDeCaja: Array<MovimientoResponse>;
+  movimientosDeCajaPaginados: MovimientoPage;
   permiso?: Maybe<Permiso>;
   /**  Permisos */
   permisos: Array<Permiso>;
@@ -460,6 +617,9 @@ export type Query = {
   rol?: Maybe<Rol>;
   /**  Roles */
   roles: Array<Rol>;
+  series: Array<SerieResponse>;
+  servicioAdicional?: Maybe<ServicioAdicionalResponse>;
+  serviciosAdicionales: Array<ServicioAdicionalResponse>;
 };
 
 
@@ -484,10 +644,23 @@ export type QueryCajasPorFechaArgs = {
 };
 
 
+export type QueryCajasPorFechaPaginadoArgs = {
+  fin: Scalars['String']['input'];
+  inicio: Scalars['String']['input'];
+  page?: Scalars['Int']['input'];
+  size?: Scalars['Int']['input'];
+};
+
+
 export type QueryConteoReservasPorEmpleadoYFechaArgs = {
   empleadoId: Scalars['ID']['input'];
   fin: Scalars['String']['input'];
   inicio: Scalars['String']['input'];
+};
+
+
+export type QueryEmisorArgs = {
+  id: Scalars['ID']['input'];
 };
 
 
@@ -503,6 +676,33 @@ export type QueryEmpleadosPorCargoArgs = {
 
 export type QueryEmpleadosPorTurnoArgs = {
   turno: TurnoEmpleado;
+};
+
+
+export type QueryFacturaArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryFacturaPorNumeroArgs = {
+  correlativo: Scalars['Int']['input'];
+  serie: Scalars['String']['input'];
+};
+
+
+export type QueryFacturasPaginadasArgs = {
+  page?: Scalars['Int']['input'];
+  size?: Scalars['Int']['input'];
+};
+
+
+export type QueryFacturasPorHuespedArgs = {
+  huespedId: Scalars['ID']['input'];
+};
+
+
+export type QueryFacturasPorReservaArgs = {
+  reservaId: Scalars['ID']['input'];
 };
 
 
@@ -558,6 +758,13 @@ export type QueryMovimientosDeCajaArgs = {
 };
 
 
+export type QueryMovimientosDeCajaPaginadosArgs = {
+  cajaId: Scalars['ID']['input'];
+  page?: Scalars['Int']['input'];
+  size?: Scalars['Int']['input'];
+};
+
+
 export type QueryPermisoArgs = {
   id: Scalars['ID']['input'];
 };
@@ -608,6 +815,11 @@ export type QueryResumenCajaArgs = {
 
 
 export type QueryRolArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryServicioAdicionalArgs = {
   id: Scalars['ID']['input'];
 };
 
@@ -677,11 +889,47 @@ export type RolRequest = {
   nombre: Scalars['String']['input'];
 };
 
+export type SerieInput = {
+  serie: Scalars['String']['input'];
+  tipoComprobante: TipoComprobante;
+};
+
+export type SerieResponse = {
+  __typename?: 'SerieResponse';
+  activo: Scalars['Boolean']['output'];
+  correlativo: Scalars['Int']['output'];
+  id: Scalars['ID']['output'];
+  serie: Scalars['String']['output'];
+  tipoComprobante: TipoComprobante;
+};
+
+export type ServicioAdicionalInput = {
+  categoria: CategoriaServicio;
+  descripcion?: InputMaybe<Scalars['String']['input']>;
+  disponible?: InputMaybe<Scalars['Boolean']['input']>;
+  nombre: Scalars['String']['input'];
+  precio: Scalars['Float']['input'];
+};
+
+export type ServicioAdicionalResponse = {
+  __typename?: 'ServicioAdicionalResponse';
+  categoria: CategoriaServicio;
+  descripcion?: Maybe<Scalars['String']['output']>;
+  disponible: Scalars['Boolean']['output'];
+  id: Scalars['ID']['output'];
+  nombre: Scalars['String']['output'];
+  precio: Scalars['Float']['output'];
+};
+
 export type Subscription = {
   __typename?: 'Subscription';
   /**  El frontend se suscribirá aquí para recibir notificaciones en tiempo real */
   notificacionesSistema: NotificacionHotel;
 };
+
+export type TipoComprobante =
+  | 'BOLETA'
+  | 'FACTURA';
 
 export type TipoDoc =
   | 'CE'

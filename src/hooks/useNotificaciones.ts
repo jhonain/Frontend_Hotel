@@ -20,7 +20,7 @@ export function useNotificaciones() {
         query: 'subscription { notificacionesSistema { id mensaje modulo } }',
       },
       {
-        next(data: any) {
+        next(data: { data?: { notificacionesSistema?: { id: string; mensaje: string; modulo: string } } }) {
           const notif = data?.data?.notificacionesSistema
           if (!notif) return
           console.log('🔔 Notificación recibida:', notif.modulo)
@@ -38,7 +38,7 @@ export function useNotificaciones() {
             client.refetchQueries({ include: config.queries })
           }
         },
-        error(err: any) {
+        error(err: Error) {
           console.error('❌ WS error:', err)
         },
         complete() {

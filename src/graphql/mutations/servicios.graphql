@@ -1,0 +1,25 @@
+mutation CrearServicioAdicional($input: ServicioAdicionalInput!) {
+  crearServicioAdicional(input: $input) {
+    id
+    nombre
+    descripcion
+    precio
+    categoria
+    disponible
+  }
+}
+
+mutation EditarServicioAdicional($id: ID!, $input: ServicioAdicionalInput!) {
+  editarServicioAdicional(id: $id, input: $input) {
+    id
+    nombre
+    descripcion
+    precio
+    categoria
+    disponible
+  }
+}
+
+mutation EliminarServicioAdicional($id: ID!) {
+  eliminarServicioAdicional(id: $id)
+}

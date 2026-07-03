@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useQuery, useMutation } from '@apollo/client/react'
 import { Plus, Search, X, User, Loader2, Pencil, Trash2 } from 'lucide-react'
-import { useToast } from '../components/ui/Toast'
+import { useToast } from '../components/ui/useToast'
 import { HUESPEDES_QUERY, HUESPEDES_PAGINADOS_QUERY } from '../graphql/queries/guests'
 import { RESERVAS_POR_HUESPED_QUERY } from '../graphql/queries/reservations'
 import { CREAR_HUESPED_MUTATION, EDITAR_HUESPED_MUTATION, ELIMINAR_HUESPED_MUTATION } from '../graphql/mutations/guests'
@@ -87,8 +87,6 @@ export default function GuestsPage() {
 
   const history = historyData?.reservasPorHuesped ?? []
 
-  useEffect(() => { setPage(0) }, [search])
-
   const handleCreate = async (input: {
     nombre: string; apellido: string; tipoDoc: string; numDoc: string
     email: string; telefono: string; nacionalidad: string
@@ -164,7 +162,7 @@ export default function GuestsPage() {
 
       <div className="relative">
         <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
-        <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar por nombre, DNI o pasaporte..." className="w-full bg-slate-800 border border-slate-700 text-white text-sm rounded-xl pl-10 pr-4 py-2.5 focus:outline-none focus:border-amber-500 transition-colors" />
+        <input value={search} onChange={e => { setSearch(e.target.value); setPage(0) }} placeholder="Buscar por nombre, DNI o pasaporte..." className="w-full bg-slate-800 border border-slate-700 text-white text-sm rounded-xl pl-10 pr-4 py-2.5 focus:outline-none focus:border-amber-500 transition-colors" />
       </div>
 
       <div className="bg-slate-800 border border-slate-700 rounded-2xl overflow-hidden">

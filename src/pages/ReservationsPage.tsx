@@ -1,7 +1,7 @@
 import { useState, useMemo, useRef, useEffect } from 'react'
 import { useQuery, useMutation } from '@apollo/client/react'
 import { Plus, ChevronLeft, ChevronRight, X, UserX, Loader2, Search } from 'lucide-react'
-import { useToast } from '../components/ui/Toast'
+import { useToast } from '../components/ui/useToast'
 import { RESERVAS_PAGINADAS_QUERY } from '../graphql/queries/reservations'
 import {
   CREAR_RESERVA_MUTATION,

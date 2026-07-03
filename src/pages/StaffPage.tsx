@@ -7,7 +7,7 @@ import {
   EDITAR_EMPLEADO_MUTATION,
   ELIMINAR_EMPLEADO_MUTATION,
 } from '../graphql/mutations/staff'
-import { useToast } from '../components/ui/Toast'
+import { useToast } from '../components/ui/useToast'
 import type { Empleado, Cargo, TurnoEmpleado } from '../types/graphql'
 
 const CARGO_TXT: Record<Cargo, string> = {
