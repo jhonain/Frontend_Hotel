@@ -8,3 +8,27 @@
 .animate-slide-in {
   animation: slideIn 0.3s ease-out;
 }
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: white !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  @page {
+    margin: 15mm;
+    size: A4;
+  }
+}

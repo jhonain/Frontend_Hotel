@@ -9,6 +9,7 @@ import ReservationsPage from '../pages/ReservationsPage'
 import ServicesPage from '../pages/ServicesPage'
 import ReportsPage from '../pages/ReportsPage'
 import CajaPage from '../pages/CajaPage'
+import BillingPage from '../pages/BillingPage'
 import NotFoundPage from '../pages/NotFoundPage'
 import ProtectedRoute from '../auth/ProtectedRoute'
 import Layout from '../components/layout/Layout'
@@ -29,6 +30,7 @@ export default function AppRoutes() {
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/reports" element={<ReportsPage />} />
           <Route path="/cash" element={<CajaPage />} />
+          <Route path="/billing" element={<BillingPage />} />
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
         </Route>
       </Route>

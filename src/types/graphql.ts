@@ -136,13 +136,37 @@ export type EstadoReserva =
   | 'COMPLETADA'
   | 'PENDIENTE';
 
+export type DetalleResponse = {
+  __typename?: 'DetalleResponse';
+  id: Scalars['ID']['output'];
+  item: Scalars['Int']['output'];
+  descripcion: Scalars['String']['output'];
+  cantidad: Scalars['Float']['output'];
+  unidadMedida?: Maybe<Scalars['String']['output']>;
+  valorUnitario: Scalars['Float']['output'];
+  precioUnitario: Scalars['Float']['output'];
+  igv: Scalars['Float']['output'];
+  porcentajeIgv: Scalars['Float']['output'];
+  valorTotal: Scalars['Float']['output'];
+  importeTotal: Scalars['Float']['output'];
+};
+
+export type ItemManualInput = {
+  descripcion: Scalars['String']['input'];
+  cantidad?: Scalars['Float']['input'];
+  precioUnitario: Scalars['Float']['input'];
+  unidadMedida?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type FacturaInput = {
-  clienteDireccion?: InputMaybe<Scalars['String']['input']>;
+  tipoComprobante: TipoComprobante;
+  clienteId?: InputMaybe<Scalars['ID']['input']>;
+  reservaIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  itemsExtra?: InputMaybe<Array<ItemManualInput>>;
+  clienteTipoDoc?: InputMaybe<Scalars['String']['input']>;
   clienteNumeroDoc?: InputMaybe<Scalars['String']['input']>;
   clienteRazonSocial?: InputMaybe<Scalars['String']['input']>;
-  clienteTipoDoc?: InputMaybe<Scalars['String']['input']>;
-  reservaId: Scalars['ID']['input'];
-  tipoComprobante: TipoComprobante;
+  clienteDireccion?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type FacturaPage = {
@@ -155,6 +179,7 @@ export type FacturaPage = {
 
 export type FacturaResponse = {
   __typename?: 'FacturaResponse';
+  clienteDireccion?: Maybe<Scalars['String']['output']>;
   clienteNumeroDoc?: Maybe<Scalars['String']['output']>;
   clienteRazonSocial?: Maybe<Scalars['String']['output']>;
   clienteTipoDoc?: Maybe<Scalars['String']['output']>;
@@ -169,6 +194,7 @@ export type FacturaResponse = {
   huespedId?: Maybe<Scalars['ID']['output']>;
   id: Scalars['ID']['output'];
   igv: Scalars['Float']['output'];
+  items: Array<DetalleResponse>;
   mensajeSunat?: Maybe<Scalars['String']['output']>;
   metodoPago?: Maybe<MetodoPago>;
   nombreXml?: Maybe<Scalars['String']['output']>;
@@ -587,6 +613,7 @@ export type Query = {
   facturaPorNumero?: Maybe<FacturaResponse>;
   facturasPaginadas: FacturaPage;
   facturasPorHuesped: Array<FacturaResponse>;
+  detalleFactura: Array<DetalleResponse>;
   facturasPorReserva: Array<FacturaResponse>;
   filtrarHabitaciones: Array<HabitacionResponse>;
   habitacion?: Maybe<HabitacionResponse>;
@@ -690,9 +717,17 @@ export type QueryFacturaPorNumeroArgs = {
 };
 
 
+export type QueryDetalleFacturaArgs = {
+  facturaId: Scalars['ID']['input'];
+};
+
 export type QueryFacturasPaginadasArgs = {
   page?: Scalars['Int']['input'];
   size?: Scalars['Int']['input'];
+  tipo?: InputMaybe<TipoComprobante>;
+  estado?: InputMaybe<EstadoFacturaEnum>;
+  fechaInicio?: InputMaybe<Scalars['String']['input']>;
+  fechaFin?: InputMaybe<Scalars['String']['input']>;
 };
 
 
