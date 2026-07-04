@@ -315,9 +315,9 @@ function RoomModal({
 }) {
   const [numero, setNumero] = useState(room?.numero ?? '')
   const [tipo, setTipo] = useState(room?.tipo ?? 'Simple')
-  const [piso, setPiso] = useState(room?.piso ?? 1)
-  const [capacidad, setCapacidad] = useState(room?.capacidad ?? 1)
-  const [precio, setPrecio] = useState(room?.precio ?? 100)
+  const [pisoStr, setPisoStr] = useState(room ? String(room.piso) : '')
+  const [capacidadStr, setCapacidadStr] = useState(room ? String(room.capacidad) : '')
+  const [precioStr, setPrecioStr] = useState(room ? String(room.precio) : '')
   const [descripcion, setDescripcion] = useState(room?.descripcion ?? '')
   const [imagenUrl, setImagenUrl] = useState(room?.imagenUrl ?? '')
   const [uploading, setUploading] = useState(false)
@@ -325,81 +325,83 @@ function RoomModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div className="bg-slate-800 border border-slate-700 rounded-2xl p-6 w-full max-w-md mx-4 shadow-2xl">
-        <div className="flex items-center justify-between mb-5">
-          <h3 className="text-white font-bold text-lg">{room ? 'Editar Habitación' : 'Nueva Habitación'}</h3>
-          <button onClick={onClose} className="cursor-pointer text-slate-500 hover:text-white transition-colors"><X size={20} /></button>
+      <div className="bg-slate-800 border border-slate-700 rounded-2xl p-5 w-full max-w-sm mx-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-white font-bold text-base">{room ? 'Editar Habitación' : 'Nueva Habitación'}</h3>
+          <button onClick={onClose} className="cursor-pointer text-slate-500 hover:text-white transition-colors"><X size={18} /></button>
         </div>
-        <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-400 mb-1.5">N° Habitación</label>
-              <input value={numero} onChange={e => setNumero(e.target.value)} className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500 transition-colors" placeholder="101" />
+              <label className="block text-xs font-medium text-slate-400 mb-1">N° Habitación</label>
+              <input value={numero} onChange={e => setNumero(e.target.value)} className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-amber-500 transition-colors" placeholder="101" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-400 mb-1.5">Piso</label>
-              <input value={piso} onChange={e => setPiso(Number(e.target.value))} type="number" className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500 transition-colors" />
+              <label className="block text-xs font-medium text-slate-400 mb-1">Piso</label>
+              <input value={pisoStr} onChange={e => setPisoStr(e.target.value)} type="number" className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-amber-500 transition-colors" />
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1.5">Tipo</label>
-            <select value={tipo} onChange={e => setTipo(e.target.value)} className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500 transition-colors">
+            <label className="block text-xs font-medium text-slate-400 mb-1">Tipo</label>
+            <select value={tipo} onChange={e => setTipo(e.target.value)} className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-amber-500 transition-colors">
               {TYPE_OPTS.filter(t => t !== 'TODOS').map(t => <option key={t}>{t}</option>)}
             </select>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-400 mb-1.5">Capacidad</label>
-              <input value={capacidad} onChange={e => setCapacidad(Number(e.target.value))} type="number" className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500 transition-colors" />
+              <label className="block text-xs font-medium text-slate-400 mb-1">Capacidad</label>
+              <input value={capacidadStr} onChange={e => setCapacidadStr(e.target.value)} type="number" className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-amber-500 transition-colors" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-400 mb-1.5">Precio/noche (S/)</label>
-              <input value={precio} onChange={e => setPrecio(Number(e.target.value))} type="number" className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500 transition-colors" />
+              <label className="block text-xs font-medium text-slate-400 mb-1">Precio/noche (S/)</label>
+              <input value={precioStr} onChange={e => setPrecioStr(e.target.value)} type="number" className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-amber-500 transition-colors" />
             </div>
           </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1.5">Estado</label>
-            <select value={estado} onChange={e => setEstado(e.target.value as EstadoHabitacion)} className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500 transition-colors">
-              {STATUS_ORDER.map(s => <option key={s} value={s}>{STATUS_TXT[s]}</option>)}
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1.5">Descripción</label>
-            <textarea value={descripcion} onChange={e => setDescripcion(e.target.value)} rows={2} className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500 transition-colors resize-none" />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1.5">Imagen</label>
-            <div className="flex items-center gap-3">
-              <label className="cursor-pointer flex-1 bg-slate-900 border border-slate-600 border-dashed hover:border-amber-500 text-slate-400 text-sm rounded-xl px-3 py-2.5 transition-colors text-center">
-                {uploading ? 'Subiendo...' : 'Seleccionar imagen'}
-                <input type="file" accept="image/*" className="hidden" disabled={uploading} onChange={async e => {
-                  const file = e.target.files?.[0]
-                  if (!file) return
-                  setUploading(true)
-                  try {
-                    const formData = new FormData()
-                    formData.append('file', file)
-                    const res = await fetch('/api/upload/imagen', { method: 'POST', body: formData })
-                    const data = await res.json()
-                    if (data.url) setImagenUrl(data.url)
-                  } catch { /* error silencioso */ } finally { setUploading(false) }
-                }} />
-              </label>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-medium text-slate-400 mb-1">Estado</label>
+              <select value={estado} onChange={e => setEstado(e.target.value as EstadoHabitacion)} className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-amber-500 transition-colors">
+                {STATUS_ORDER.map(s => <option key={s} value={s}>{STATUS_TXT[s]}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-400 mb-1">Imagen</label>
+              <div className="flex items-center gap-2">
+                <label className="cursor-pointer flex-1 bg-slate-900 border border-slate-600 border-dashed hover:border-amber-500 text-slate-400 text-xs rounded-xl px-3 py-2 transition-colors text-center whitespace-nowrap overflow-hidden text-ellipsis">
+                  {uploading ? 'Subiendo...' : 'Seleccionar'}
+                  <input type="file" accept="image/*" className="hidden" disabled={uploading} onChange={async e => {
+                    const file = e.target.files?.[0]
+                    if (!file) return
+                    setUploading(true)
+                    try {
+                      const formData = new FormData()
+                      formData.append('file', file)
+                      const res = await fetch('/api/upload/imagen', { method: 'POST', body: formData })
+                      const data = await res.json()
+                      if (data.url) setImagenUrl(data.url)
+                    } catch { /* error silencioso */ } finally { setUploading(false) }
+                  }} />
+                </label>
+                {imagenUrl && (
+                  <button onClick={() => setImagenUrl('')} className="cursor-pointer text-xs text-red-400 hover:text-red-300 shrink-0">Quitar</button>
+                )}
+              </div>
               {imagenUrl && (
-                <button onClick={() => setImagenUrl('')} className="cursor-pointer text-xs text-red-400 hover:text-red-300">Quitar</button>
+                <img src={imagenUrl} alt="" className="mt-1 w-full h-16 rounded-xl object-cover" />
               )}
             </div>
-            {imagenUrl && (
-              <img src={imagenUrl} alt="" className="mt-2 w-full h-24 rounded-xl object-cover" />
-            )}
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-400 mb-1">Descripción</label>
+            <textarea value={descripcion} onChange={e => setDescripcion(e.target.value)} rows={1} className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-amber-500 transition-colors resize-none" />
           </div>
         </div>
-        <div className="flex gap-3 mt-6">
-          <button onClick={onClose} className="cursor-pointer flex-1 bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium py-2.5 rounded-xl transition-colors">Cancelar</button>
+        <div className="flex gap-2 mt-4">
+          <button onClick={onClose} className="cursor-pointer flex-1 bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium py-2 rounded-xl transition-colors">Cancelar</button>
           <button
-            onClick={() => onSave({ numero, tipo, piso, capacidad, precio, descripcion, estado, imagenUrl: imagenUrl || undefined })}
+            onClick={() => onSave({ numero, tipo, piso: Number(pisoStr) || 1, capacidad: Number(capacidadStr) || 1, precio: Number(precioStr) || 0, descripcion, estado, imagenUrl: imagenUrl || undefined })}
             disabled={!numero || !tipo}
-            className="cursor-pointer flex-1 bg-amber-500 hover:bg-amber-400 disabled:bg-amber-500/60 text-white text-sm font-semibold py-2.5 rounded-xl transition-all active:scale-95"
+            className="cursor-pointer flex-1 bg-amber-500 hover:bg-amber-400 disabled:bg-amber-500/60 text-white text-sm font-semibold py-2 rounded-xl transition-all active:scale-95"
           >
             {room ? 'Guardar cambios' : 'Crear habitación'}
           </button>

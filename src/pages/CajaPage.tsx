@@ -383,7 +383,7 @@ export default function CajaPage() {
 }
 
 function AbrirCajaModal({ onClose, onConfirm }: { onClose: () => void, onConfirm: (monto: number) => void }) {
-  const [monto, setMonto] = useState(200)
+  const [montoStr, setMontoStr] = useState('200')
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
@@ -396,12 +396,12 @@ function AbrirCajaModal({ onClose, onConfirm }: { onClose: () => void, onConfirm
         </div>
         <div>
           <label className="block text-xs font-medium text-slate-400 mb-1.5">Monto Inicial (S/)</label>
-          <input value={monto} onChange={e => setMonto(Number(e.target.value))} type="number" step="0.01"
+          <input value={montoStr} onChange={e => setMontoStr(e.target.value)} type="number" step="0.01"
             className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500 transition-colors" autoFocus />
         </div>
         <div className="flex gap-3 mt-5">
           <button onClick={onClose} className="cursor-pointer flex-1 bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium py-2.5 rounded-xl transition-colors">Cancelar</button>
-          <button onClick={() => onConfirm(monto)} disabled={monto < 0} className="cursor-pointer flex-1 bg-amber-500 hover:bg-amber-400 disabled:bg-amber-500/60 text-white text-sm font-semibold py-2.5 rounded-xl transition-all active:scale-95">
+          <button onClick={() => onConfirm(Number(montoStr) || 0)} disabled={!montoStr || Number(montoStr) < 0} className="cursor-pointer flex-1 bg-amber-500 hover:bg-amber-400 disabled:bg-amber-500/60 text-white text-sm font-semibold py-2.5 rounded-xl transition-all active:scale-95">
             Abrir Caja
           </button>
         </div>
@@ -411,7 +411,7 @@ function AbrirCajaModal({ onClose, onConfirm }: { onClose: () => void, onConfirm
 }
 
 function EgresoModal({ onClose, onConfirm }: { onClose: () => void, onConfirm: (monto: number, concepto: string) => void }) {
-  const [monto, setMonto] = useState(0)
+  const [montoStr, setMontoStr] = useState('')
   const [concepto, setConcepto] = useState('')
 
   return (
@@ -431,13 +431,13 @@ function EgresoModal({ onClose, onConfirm }: { onClose: () => void, onConfirm: (
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-400 mb-1.5">Monto (S/)</label>
-            <input value={monto} onChange={e => setMonto(Number(e.target.value))} type="number" step="0.01" placeholder="0.00"
+            <input value={montoStr} onChange={e => setMontoStr(e.target.value)} type="number" step="0.01" placeholder="0.00"
               className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500 transition-colors" />
           </div>
         </div>
         <div className="flex gap-3 mt-5">
           <button onClick={onClose} className="cursor-pointer flex-1 bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium py-2.5 rounded-xl transition-colors">Cancelar</button>
-          <button onClick={() => onConfirm(monto, concepto)} disabled={!concepto || monto <= 0} className="cursor-pointer flex-1 bg-red-500 hover:bg-red-400 disabled:bg-red-500/60 text-white text-sm font-semibold py-2.5 rounded-xl transition-all active:scale-95">
+          <button onClick={() => onConfirm(Number(montoStr) || 0, concepto)} disabled={!concepto || !montoStr || Number(montoStr) <= 0} className="cursor-pointer flex-1 bg-red-500 hover:bg-red-400 disabled:bg-red-500/60 text-white text-sm font-semibold py-2.5 rounded-xl transition-all active:scale-95">
             Registrar
           </button>
         </div>
@@ -452,7 +452,7 @@ function CerrarCajaModal({
   montoInicial: number; totalIngresos: number; totalEgresos: number; saldoEsperado: number
   onClose: () => void; onConfirm: (montoFinal: number) => void
 }) {
-  const [montoFinal, setMontoFinal] = useState(saldoEsperado)
+  const [montoFinalStr, setMontoFinalStr] = useState(String(saldoEsperado))
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
@@ -471,17 +471,17 @@ function CerrarCajaModal({
         </div>
         <div>
           <label className="block text-xs font-medium text-slate-400 mb-1.5">Monto contado (S/)</label>
-          <input value={montoFinal} onChange={e => setMontoFinal(Number(e.target.value))} type="number" step="0.01"
+          <input value={montoFinalStr} onChange={e => setMontoFinalStr(e.target.value)} type="number" step="0.01"
             className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500 transition-colors" autoFocus />
-          {montoFinal !== saldoEsperado && (
-            <p className={`text-xs mt-1.5 ${Math.abs(montoFinal - saldoEsperado) < 0.01 ? 'text-emerald-400' : 'text-yellow-400'}`}>
-              Diferencia: S/ {(montoFinal - saldoEsperado).toFixed(2)}
+          {Number(montoFinalStr) !== saldoEsperado && (
+            <p className={`text-xs mt-1.5 ${Math.abs(Number(montoFinalStr) - saldoEsperado) < 0.01 ? 'text-emerald-400' : 'text-yellow-400'}`}>
+              Diferencia: S/ {(Number(montoFinalStr) - saldoEsperado).toFixed(2)}
             </p>
           )}
         </div>
         <div className="flex gap-3 mt-4">
           <button onClick={onClose} className="cursor-pointer flex-1 bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium py-2.5 rounded-xl transition-colors">Cancelar</button>
-          <button onClick={() => onConfirm(montoFinal)} disabled={montoFinal < 0} className="cursor-pointer flex-1 bg-slate-600 hover:bg-slate-500 text-white text-sm font-semibold py-2.5 rounded-xl transition-all active:scale-95">
+          <button onClick={() => onConfirm(Number(montoFinalStr) || 0)} disabled={!montoFinalStr || Number(montoFinalStr) < 0} className="cursor-pointer flex-1 bg-slate-600 hover:bg-slate-500 text-white text-sm font-semibold py-2.5 rounded-xl transition-all active:scale-95">
             Cerrar y Generar Arqueo
           </button>
         </div>

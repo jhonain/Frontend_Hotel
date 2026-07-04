@@ -228,7 +228,7 @@ function ServicioModal({
 }) {
   const [nombre, setNombre] = useState(servicio?.nombre ?? '')
   const [descripcion, setDescripcion] = useState(servicio?.descripcion ?? '')
-  const [precio, setPrecio] = useState(servicio?.precio ?? 0)
+  const [precioStr, setPrecioStr] = useState(servicio ? String(servicio.precio) : '')
   const [categoria, setCategoria] = useState<CategoriaServicio>(servicio?.categoria ?? 'OTROS')
   const [disponible, setDisponible] = useState(servicio?.disponible ?? true)
 
@@ -251,7 +251,7 @@ function ServicioModal({
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-medium text-slate-400 mb-1.5">Precio (S/)</label>
-              <input value={precio} onChange={e => setPrecio(Number(e.target.value))} type="number" step="0.01" min="0" className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500 transition-colors" />
+              <input value={precioStr} onChange={e => setPrecioStr(e.target.value)} type="number" step="0.01" min="0" className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500 transition-colors" />
             </div>
             <div>
               <label className="block text-xs font-medium text-slate-400 mb-1.5">Categoría</label>
@@ -268,8 +268,8 @@ function ServicioModal({
         <div className="flex gap-3 mt-6">
           <button onClick={onClose} className="cursor-pointer flex-1 bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium py-2.5 rounded-xl transition-colors">Cancelar</button>
           <button
-            onClick={() => onSave({ nombre, descripcion: descripcion || undefined, precio, categoria, disponible })}
-            disabled={!nombre || precio <= 0}
+            onClick={() => onSave({ nombre, descripcion: descripcion || undefined, precio: Number(precioStr) || 0, categoria, disponible })}
+            disabled={!nombre || !precioStr || Number(precioStr) <= 0}
             className="cursor-pointer flex-1 bg-amber-500 hover:bg-amber-400 disabled:bg-amber-500/60 text-white text-sm font-semibold py-2.5 rounded-xl transition-all active:scale-95"
           >
             {servicio ? 'Guardar cambios' : 'Crear servicio'}

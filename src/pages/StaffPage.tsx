@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useMutation } from '@apollo/client/react'
-import { Plus, Sun, Moon, User, Phone, Edit2, X, Loader2, Key } from 'lucide-react'
+import { Plus, Sun, Moon, User, Phone, Edit2, X, Loader2, Key, AlertCircle } from 'lucide-react'
 import { EMPLEADOS_QUERY } from '../graphql/queries/staff'
 import {
   CREAR_EMPLEADO_MUTATION,
@@ -228,6 +228,7 @@ export default function StaffPage() {
 
       {/* Employee form modal */}
       <EmployeeFormModal
+        key={editEmp?.id ?? 'new'}
         show={showModal}
         emp={editEmp}
         saving={creating || editing}
@@ -275,7 +276,20 @@ function EmployeeFormModal({
   const [cargo, setCargo] = useState(emp ? CARGO_TXT[emp.cargo] : 'Cajero')
   const [turno, setTurno] = useState(emp ? TURNO_TXT[emp.turno] : 'Día')
   const [telefono, setTelefono] = useState(emp?.telefono ?? '')
-  const [salario, setSalario] = useState(emp?.salario ?? 0)
+  const [salarioStr, setSalarioStr] = useState(emp ? String(emp.salario) : '')
+  const [errors, setErrors] = useState<Record<string, string>>({})
+
+  const validate = () => {
+    const errs: Record<string, string> = {}
+    if (!nombre.trim()) errs.nombre = 'El nombre es obligatorio'
+    if (!apellido.trim()) errs.apellido = 'El apellido es obligatorio'
+    if (!telefono.trim()) errs.telefono = 'El teléfono es obligatorio'
+    if (!salarioStr || Number(salarioStr) <= 0) errs.salario = 'El salario debe ser mayor a 0'
+    setErrors(errs)
+    return Object.keys(errs).length === 0
+  }
+
+  const clearError = (field: string) => setErrors(prev => ({ ...prev, [field]: '' }))
 
   if (!show) return null
 
@@ -290,11 +304,13 @@ function EmployeeFormModal({
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-medium text-slate-400 mb-1.5">Nombre</label>
-              <input value={nombre} onChange={e => setNombre(e.target.value)} className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500" />
+              <input value={nombre} onChange={e => { setNombre(e.target.value); clearError('nombre') }} className={`w-full bg-slate-900 border text-sm rounded-xl px-3 py-2.5 focus:outline-none text-white transition-colors ${errors.nombre ? 'border-red-500 focus:border-red-500' : 'border-slate-600 focus:border-amber-500'}`} />
+              {errors.nombre && <p className="flex items-center gap-1 text-red-400 text-xs mt-1"><AlertCircle size={11} />{errors.nombre}</p>}
             </div>
             <div>
               <label className="block text-xs font-medium text-slate-400 mb-1.5">Apellidos</label>
-              <input value={apellido} onChange={e => setApellido(e.target.value)} className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500" />
+              <input value={apellido} onChange={e => { setApellido(e.target.value); clearError('apellido') }} className={`w-full bg-slate-900 border text-sm rounded-xl px-3 py-2.5 focus:outline-none text-white transition-colors ${errors.apellido ? 'border-red-500 focus:border-red-500' : 'border-slate-600 focus:border-amber-500'}`} />
+              {errors.apellido && <p className="flex items-center gap-1 text-red-400 text-xs mt-1"><AlertCircle size={11} />{errors.apellido}</p>}
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
@@ -315,17 +331,22 @@ function EmployeeFormModal({
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-400 mb-1.5">Teléfono</label>
-            <input value={telefono} onChange={e => setTelefono(e.target.value)} className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500" />
+            <input value={telefono} onChange={e => { setTelefono(e.target.value); clearError('telefono') }} className={`w-full bg-slate-900 border text-sm rounded-xl px-3 py-2.5 focus:outline-none text-white transition-colors ${errors.telefono ? 'border-red-500 focus:border-red-500' : 'border-slate-600 focus:border-amber-500'}`} />
+            {errors.telefono && <p className="flex items-center gap-1 text-red-400 text-xs mt-1"><AlertCircle size={11} />{errors.telefono}</p>}
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-400 mb-1.5">Salario (S/)</label>
-            <input value={salario} onChange={e => setSalario(Number(e.target.value))} type="number" className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500" />
+            <input value={salarioStr} onChange={e => { setSalarioStr(e.target.value); clearError('salario') }} type="number" className={`w-full bg-slate-900 border text-sm rounded-xl px-3 py-2.5 focus:outline-none text-white transition-colors ${errors.salario ? 'border-red-500 focus:border-red-500' : 'border-slate-600 focus:border-amber-500'}`} />
+            {errors.salario && <p className="flex items-center gap-1 text-red-400 text-xs mt-1"><AlertCircle size={11} />{errors.salario}</p>}
           </div>
         </div>
         <div className="flex gap-3 mt-6">
           <button onClick={onClose} className="cursor-pointer flex-1 bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium py-2.5 rounded-xl transition-colors">Cancelar</button>
           <button
-            onClick={() => onSave({ nombre, apellido, cargo, turno, telefono, salario })}
+            onClick={() => {
+              if (!validate()) return
+              onSave({ nombre, apellido, cargo, turno, telefono, salario: Number(salarioStr) || 0 })
+            }}
             disabled={saving}
             className="cursor-pointer flex-1 bg-amber-500 hover:bg-amber-400 disabled:bg-amber-500/60 text-white text-sm font-semibold py-2.5 rounded-xl transition-all active:scale-95"
           >

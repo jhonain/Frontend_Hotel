@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useMutation } from '@apollo/client/react'
-import { Plus, Search, X, User, Loader2, Pencil, Trash2 } from 'lucide-react'
+import { Plus, Search, X, User, Loader2, Pencil, Trash2, AlertCircle } from 'lucide-react'
 import { useToast } from '../components/ui/useToast'
 import { HUESPEDES_QUERY, HUESPEDES_PAGINADOS_QUERY } from '../graphql/queries/guests'
 import { RESERVAS_POR_HUESPED_QUERY } from '../graphql/queries/reservations'
@@ -288,6 +288,20 @@ function GuestFormModal({
   const [email, setEmail] = useState(guest?.email ?? '')
   const [telefono, setTelefono] = useState(guest?.telefono ?? '')
   const [nacionalidad, setNacionalidad] = useState(guest?.nacionalidad ?? '')
+  const [errors, setErrors] = useState<Record<string, string>>({})
+
+  const validate = () => {
+    const errs: Record<string, string> = {}
+    if (!nombre.trim()) errs.nombre = 'El nombre es obligatorio'
+    if (!apellido.trim()) errs.apellido = 'El apellido es obligatorio'
+    if (!numDoc.trim()) errs.numDoc = 'El N° documento es obligatorio'
+    if (!telefono.trim()) errs.telefono = 'El teléfono es obligatorio'
+    if (!nacionalidad.trim()) errs.nacionalidad = 'La nacionalidad es obligatoria'
+    setErrors(errs)
+    return Object.keys(errs).length === 0
+  }
+
+  const clearError = (field: string) => setErrors(prev => ({ ...prev, [field]: '' }))
 
   const isEditing = !!guest
 
@@ -300,8 +314,16 @@ function GuestFormModal({
         </div>
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
-            <div><label className="block text-xs font-medium text-slate-400 mb-1.5">Nombre</label><input value={nombre} onChange={e => setNombre(e.target.value)} className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500" placeholder="Carlos" /></div>
-            <div><label className="block text-xs font-medium text-slate-400 mb-1.5">Apellido</label><input value={apellido} onChange={e => setApellido(e.target.value)} className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500" placeholder="Ramírez" /></div>
+            <div>
+              <label className="block text-xs font-medium text-slate-400 mb-1.5">Nombre</label>
+              <input value={nombre} onChange={e => { setNombre(e.target.value); clearError('nombre') }} className={`w-full bg-slate-900 border text-sm rounded-xl px-3 py-2.5 focus:outline-none text-white transition-colors ${errors.nombre ? 'border-red-500 focus:border-red-500' : 'border-slate-600 focus:border-amber-500'}`} placeholder="Carlos" />
+              {errors.nombre && <p className="flex items-center gap-1 text-red-400 text-xs mt-1"><AlertCircle size={11} />{errors.nombre}</p>}
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-400 mb-1.5">Apellido</label>
+              <input value={apellido} onChange={e => { setApellido(e.target.value); clearError('apellido') }} className={`w-full bg-slate-900 border text-sm rounded-xl px-3 py-2.5 focus:outline-none text-white transition-colors ${errors.apellido ? 'border-red-500 focus:border-red-500' : 'border-slate-600 focus:border-amber-500'}`} placeholder="Ramírez" />
+              {errors.apellido && <p className="flex items-center gap-1 text-red-400 text-xs mt-1"><AlertCircle size={11} />{errors.apellido}</p>}
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div><label className="block text-xs font-medium text-slate-400 mb-1.5">Tipo doc.</label>
@@ -309,18 +331,33 @@ function GuestFormModal({
                 <option>DNI</option><option>PASAPORTE</option><option>CE</option><option>RUC</option>
               </select>
             </div>
-            <div><label className="block text-xs font-medium text-slate-400 mb-1.5">N° Documento</label><input value={numDoc} onChange={e => setNumDoc(e.target.value)} className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500" placeholder="12345678" /></div>
+            <div>
+              <label className="block text-xs font-medium text-slate-400 mb-1.5">N° Documento</label>
+              <input value={numDoc} onChange={e => { setNumDoc(e.target.value); clearError('numDoc') }} className={`w-full bg-slate-900 border text-sm rounded-xl px-3 py-2.5 focus:outline-none text-white transition-colors ${errors.numDoc ? 'border-red-500 focus:border-red-500' : 'border-slate-600 focus:border-amber-500'}`} placeholder="12345678" />
+              {errors.numDoc && <p className="flex items-center gap-1 text-red-400 text-xs mt-1"><AlertCircle size={11} />{errors.numDoc}</p>}
+            </div>
           </div>
           <div><label className="block text-xs font-medium text-slate-400 mb-1.5">Email</label><input value={email} onChange={e => setEmail(e.target.value)} type="email" className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500" placeholder="correo@email.com" /></div>
           <div className="grid grid-cols-2 gap-4">
-            <div><label className="block text-xs font-medium text-slate-400 mb-1.5">Teléfono</label><input value={telefono} onChange={e => setTelefono(e.target.value)} maxLength={9} minLength={8} className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500" placeholder="987654321" /></div>
-            <div><label className="block text-xs font-medium text-slate-400 mb-1.5">Nacionalidad</label><input value={nacionalidad} onChange={e => setNacionalidad(e.target.value)} className="w-full bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500" placeholder="Peruana" /></div>
+            <div>
+              <label className="block text-xs font-medium text-slate-400 mb-1.5">Teléfono</label>
+              <input value={telefono} onChange={e => { setTelefono(e.target.value); clearError('telefono') }} maxLength={9} minLength={8} className={`w-full bg-slate-900 border text-sm rounded-xl px-3 py-2.5 focus:outline-none text-white transition-colors ${errors.telefono ? 'border-red-500 focus:border-red-500' : 'border-slate-600 focus:border-amber-500'}`} placeholder="987654321" />
+              {errors.telefono && <p className="flex items-center gap-1 text-red-400 text-xs mt-1"><AlertCircle size={11} />{errors.telefono}</p>}
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-400 mb-1.5">Nacionalidad</label>
+              <input value={nacionalidad} onChange={e => { setNacionalidad(e.target.value); clearError('nacionalidad') }} className={`w-full bg-slate-900 border text-sm rounded-xl px-3 py-2.5 focus:outline-none text-white transition-colors ${errors.nacionalidad ? 'border-red-500 focus:border-red-500' : 'border-slate-600 focus:border-amber-500'}`} placeholder="Peruana" />
+              {errors.nacionalidad && <p className="flex items-center gap-1 text-red-400 text-xs mt-1"><AlertCircle size={11} />{errors.nacionalidad}</p>}
+            </div>
           </div>
         </div>
         <div className="flex gap-3 mt-6">
           <button onClick={onClose} className="cursor-pointer flex-1 bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium py-2.5 rounded-xl transition-colors">Cancelar</button>
           <button
-            onClick={() => onSave({ nombre, apellido, tipoDoc, numDoc, email, telefono, nacionalidad })}
+            onClick={() => {
+              if (!validate()) return
+              onSave({ nombre, apellido, tipoDoc, numDoc, email, telefono, nacionalidad })
+            }}
             disabled={saving}
             className="cursor-pointer flex-1 bg-amber-500 hover:bg-amber-400 disabled:bg-amber-500/60 text-white text-sm font-semibold py-2.5 rounded-xl transition-all active:scale-95"
           >

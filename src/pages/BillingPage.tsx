@@ -351,8 +351,8 @@ function InvoiceBuilderModal({ onClose, onGenerate }: { onClose: () => void; onG
 
   const [items, setItems] = useState<ItemLine[]>([])
   const [newItemDesc, setNewItemDesc] = useState('')
-  const [newItemCant, setNewItemCant] = useState(1)
-  const [newItemPrice, setNewItemPrice] = useState(0)
+  const [newItemCantStr, setNewItemCantStr] = useState('1')
+  const [newItemPriceStr, setNewItemPriceStr] = useState('')
 
   const filteredHuespedes = busqueda
     ? huespedes.filter(h => {
@@ -417,9 +417,9 @@ function InvoiceBuilderModal({ onClose, onGenerate }: { onClose: () => void; onG
   }
 
   const addManualItem = () => {
-    if (!newItemDesc || newItemPrice <= 0) return
-    setItems([...items, { id: `manual-${Date.now()}`, descripcion: newItemDesc, cantidad: newItemCant, precioUnitario: newItemPrice }])
-    setNewItemDesc(''); setNewItemCant(1); setNewItemPrice(0)
+    if (!newItemDesc || !newItemPriceStr || Number(newItemPriceStr) <= 0) return
+    setItems([...items, { id: `manual-${Date.now()}`, descripcion: newItemDesc, cantidad: Number(newItemCantStr) || 1, precioUnitario: Number(newItemPriceStr) || 0 }])
+    setNewItemDesc(''); setNewItemCantStr('1'); setNewItemPriceStr('')
   }
 
   const removeItem = (id: string) => setItems(items.filter(i => i.id !== id))
@@ -503,8 +503,8 @@ function InvoiceBuilderModal({ onClose, onGenerate }: { onClose: () => void; onG
             </div>
             <div className="flex gap-2">
               <input value={newItemDesc} onChange={e => setNewItemDesc(e.target.value)} placeholder="Descripción del item" className="flex-1 bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-amber-500" />
-              <input value={newItemCant} onChange={e => setNewItemCant(Number(e.target.value))} type="number" min={1} className="w-16 bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-2 py-2 focus:outline-none focus:border-amber-500 text-center" />
-              <input value={newItemPrice} onChange={e => setNewItemPrice(Number(e.target.value))} type="number" min={0} step={0.01} placeholder="Precio" className="w-24 bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-amber-500" />
+              <input value={newItemCantStr} onChange={e => setNewItemCantStr(e.target.value)} type="number" min={1} className="w-16 bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-2 py-2 focus:outline-none focus:border-amber-500 text-center" />
+              <input value={newItemPriceStr} onChange={e => setNewItemPriceStr(e.target.value)} type="number" min={0} step={0.01} placeholder="Precio" className="w-24 bg-slate-900 border border-slate-600 text-white text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-amber-500" />
               <button onClick={addManualItem} className="cursor-pointer bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium px-3 py-2 rounded-xl">+</button>
             </div>
             <div className="flex gap-3 mt-4">
