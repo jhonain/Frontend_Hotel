@@ -1,8 +1,8 @@
 import { gql } from '@apollo/client'
 
 export const ABRIR_CAJA_MUTATION = gql`
-  mutation AbrirCaja($empleadoId: ID!, $montoInicial: Float!) {
-    abrirCaja(empleadoId: $empleadoId, montoInicial: $montoInicial) {
+  mutation AbrirCaja($montoInicial: Float!) {
+    abrirCaja(montoInicial: $montoInicial) {
       id
       codigo
       empleadoId

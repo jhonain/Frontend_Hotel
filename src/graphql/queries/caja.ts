@@ -1,8 +1,8 @@
 import { gql } from '@apollo/client'
 
 export const CAJA_ABIERTA_QUERY = gql`
-  query CajaAbierta($empleadoId: ID!) {
-    cajaAbierta(empleadoId: $empleadoId) {
+  query CajaAbierta {
+    cajaAbierta {
       id
       codigo
       empleadoId

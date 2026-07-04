@@ -5,12 +5,10 @@ import {
   X, Loader2, Clock, Eye,
 } from 'lucide-react'
 import { useToast } from '../components/ui/useToast'
-import { useAuth } from '../auth/useAuth'
 import { CAJA_ABIERTA_QUERY, MOVIMIENTOS_CAJA_QUERY, RESUMEN_CAJA_QUERY, CAJAS_POR_FECHA_PAGINADAS_QUERY } from '../graphql/queries/caja'
-import { EMPLEADOS_QUERY } from '../graphql/queries/staff'
 import { ABRIR_CAJA_MUTATION, CERRAR_CAJA_MUTATION, REGISTRAR_EGRESO_MUTATION } from '../graphql/mutations/caja'
 import Pagination from '../components/ui/Pagination'
-import type { CajaResponse, MovimientoResponse, CajaPage, Empleado } from '../types/graphql'
+import type { CajaResponse, MovimientoResponse, CajaPage } from '../types/graphql'
 
 const ESTADO_TXT: Record<string, string> = {
   ABIERTA: 'Abierta',
@@ -47,11 +45,6 @@ function Loader() {
 
 export default function CajaPage() {
   const toast = useToast()
-  const { user } = useAuth()
-  const { data: empleadosData } = useQuery<{ empleados: Empleado[] }>(EMPLEADOS_QUERY)
-  const empleado = empleadosData?.empleados?.find(e => e.usuario?.username === user?.username)
-  const empleadoId = empleado?.id ?? ''
-
   const [showAbrirModal, setShowAbrirModal] = useState(false)
   const [showEgresoModal, setShowEgresoModal] = useState(false)
   const [showCerrarModal, setShowCerrarModal] = useState(false)
@@ -65,9 +58,12 @@ export default function CajaPage() {
   })
   const [fechaFin, setFechaFin] = useState(() => new Date().toISOString().split('T')[0])
 
+  const inicioDt = fechaInicio + 'T00:00:00'
+  const finDt = fechaFin + 'T23:59:59'
+
   const { data: cajaData, loading: cajaLoading } = useQuery<{ cajaAbierta: CajaResponse }>(
     CAJA_ABIERTA_QUERY,
-    { variables: { empleadoId }, fetchPolicy: 'network-only' }
+    { fetchPolicy: 'network-only' }
   )
 
   const cajaActiva = cajaData?.cajaAbierta
@@ -79,12 +75,12 @@ export default function CajaPage() {
 
   const { data: historialData, loading: histLoading } = useQuery<{ cajasPorFechaPaginado: CajaPage }>(
     CAJAS_POR_FECHA_PAGINADAS_QUERY,
-    { variables: { inicio: fechaInicio, fin: fechaFin, page, size }, skip: !showHistorial, fetchPolicy: 'network-only' }
+    { variables: { inicio: inicioDt, fin: finDt, page, size }, skip: !showHistorial, fetchPolicy: 'network-only' }
   )
 
   const { data: resumenData } = useQuery<{ resumenCaja: { totalCajas: number; cajasAbiertas: number; totalIngresos: number; totalEgresos: number; saldoTotal: number } }>(
     RESUMEN_CAJA_QUERY,
-    { variables: { inicio: fechaInicio, fin: fechaFin }, skip: !showHistorial }
+    { variables: { inicio: inicioDt, fin: finDt }, skip: !showHistorial }
   )
 
   const [abrirCajaMutation] = useMutation(ABRIR_CAJA_MUTATION, { refetchQueries: ['CajaAbierta'] })
@@ -103,7 +99,7 @@ export default function CajaPage() {
 
   const handleAbrirCaja = async (montoInicial: number) => {
     try {
-      await abrirCajaMutation({ variables: { empleadoId, montoInicial } })
+      await abrirCajaMutation({ variables: { montoInicial } })
       setShowAbrirModal(false)
       toast.success('Caja abierta correctamente')
     } catch (e) {
