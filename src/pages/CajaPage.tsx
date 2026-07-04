@@ -157,10 +157,6 @@ export default function CajaPage() {
                 <div className="flex items-center gap-2.5 flex-wrap">
                   <h3 className="text-white font-bold text-lg">{cajaActiva.codigo}</h3>
                   <span className="text-xs bg-emerald-500/20 text-emerald-400 px-2.5 py-0.5 rounded-full font-medium">{TURNO_TXT[cajaActiva.turno] || cajaActiva.turno}</span>
-                  <span className="flex items-center gap-1 text-xs text-slate-400">
-                    <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
-                    En vivo
-                  </span>
                 </div>
                 <p className="text-slate-400 text-sm mt-0.5">
                   Cajero: {cajaActiva.empleadoNombre} · Apertura: {formatFecha(cajaActiva.fechaApertura)}
@@ -224,10 +220,6 @@ export default function CajaPage() {
         <div className="bg-slate-800 border border-slate-700 rounded-2xl overflow-hidden">
           <div className="flex items-center justify-between px-5 py-4 border-b border-slate-700">
             <h2 className="text-sm font-semibold text-white">Movimientos del Turno</h2>
-            <div className="flex items-center gap-1.5 text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2.5 py-1.5 rounded-full">
-              <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
-              En tiempo real
-            </div>
           </div>
           {movLoading ? (
             <div className="p-6 flex justify-center"><Loader2 size={20} className="animate-spin text-amber-500" /></div>
