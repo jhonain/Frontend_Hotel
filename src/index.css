@@ -171,36 +171,28 @@
 }
 
 /* ─────── IMPRESIÓN ─────── */
+
+/* #print-root vive fuera de #root (ver index.html) y solo se usa para
+   imprimir. En pantalla se mantiene oculto para no duplicar el documento. */
+#print-root { display: none; }
+
 @media print {
-  body * { visibility: hidden; }
+  /* Oculta TODA la app (dashboard, sidebar, modal) sacándola del flujo con
+     display:none — a diferencia de visibility:hidden, esto no reserva
+     espacio, así que no aparecen hojas en blanco antes del comprobante. */
+  #root { display: none !important; }
 
-  /* Anular contenedor fixed del modal para que no reserve espacio extra */
-  .fixed.inset-0 {
-    position: static !important;
-    background: transparent !important;
-    z-index: auto !important;
-    backdrop-filter: none !important;
-  }
-  .fixed.inset-0 > div.rounded-2xl {
-    max-height: none !important;
-    overflow: visible !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    border: none !important;
-    max-width: none !important;
-    border-radius: 0 !important;
-  }
-
-  .print-area,
-  .print-area * { visibility: visible; }
-  .print-area {
+  #print-root {
+    display: block !important;
     position: static !important;
     width: 100% !important;
+  }
+
+  .print-area {
+    width: 100% !important;
     background: white !important;
-    overflow: visible !important;
     page-break-inside: avoid;
   }
-  .no-print { display: none !important; }
 
   /* A4 */
   @page a4 { margin: 10mm 15mm; size: A4 portrait; }
