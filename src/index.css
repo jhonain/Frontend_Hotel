@@ -9,26 +9,212 @@
   animation: slideIn 0.3s ease-out;
 }
 
+/* ─────── ESTILOS DE PANTALLA (TICKET + A4) ─────── */
+
+/* Ticket 80mm — vista previa */
+.print-area.formato-ticket {
+  max-width: 80mm;
+  margin: 0 auto;
+  padding: 3mm 2.5mm 4mm;
+}
+.print-area.formato-a4 {
+  max-width: 100%;
+}
+
+.ticket-doc { color: #111827; font-size: 10px; line-height: 1.25; }
+.ticket-doc .t-center { text-align: center; }
+.ticket-doc .t-title {
+  font-weight: 800; font-size: 11px; letter-spacing: 0.02em;
+  text-transform: uppercase; margin: 0 0 1px; text-align: center;
+}
+.ticket-doc .t-serie {
+  font-weight: 700; font-size: 11px; margin: 0 0 6px; text-align: center;
+}
+.ticket-doc .t-info { margin-bottom: 6px; font-size: 10px; }
+.ticket-doc .t-info .lbl { font-weight: 700; }
+.ticket-doc .t-line { border: none; border-top: 1px solid #000; margin: 4px 0; }
+.ticket-doc table { width: 100%; border-collapse: collapse; font-size: 9px; }
+.ticket-doc thead th {
+  font-weight: 700; text-align: center; padding: 2px 1px;
+  border-top: 1px solid #000; border-bottom: 1px solid #000;
+  text-transform: uppercase; font-size: 8px;
+}
+.ticket-doc thead th.col-prod { text-align: left; }
+.ticket-doc tbody td { padding: 3px 1px; vertical-align: top; }
+.ticket-doc tbody tr:last-child td { border-bottom: 1px solid #000; }
+.ticket-doc .t-totals { margin-top: 4px; font-size: 10px; text-align: right; }
+.ticket-doc .t-totals .row {
+  display: flex; justify-content: flex-end; gap: 4px; padding: 1px 0;
+}
+.ticket-doc .t-totals .lbl { min-width: 100px; text-align: right; }
+.ticket-doc .t-totals .val { min-width: 48px; text-align: right; }
+.ticket-doc .t-totals .row-total { font-weight: 700; margin-top: 2px; }
+.ticket-doc .t-letras {
+  text-align: center; font-size: 9px; font-weight: 700;
+  margin: 8px 0; text-transform: uppercase; line-height: 1.35;
+}
+.ticket-doc .t-footer {
+  text-align: center; font-size: 8px; line-height: 1.3; margin-top: 4px;
+}
+.ticket-doc .t-footer .rep { font-weight: 700; text-transform: uppercase; margin-bottom: 2px; }
+
+/* A4 — vista previa */
+.a4-doc { color: #111827; }
+.a4-doc .a4-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 2px solid #1e293b;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+.a4-doc .a4-header .brand h1 {
+  font-size: 13pt;
+  font-weight: 800;
+  color: #1e293b;
+  margin: 0;
+  line-height: 1.2;
+}
+.a4-doc .a4-header .brand p {
+  font-size: 7.5pt;
+  color: #64748b;
+  margin: 1px 0;
+}
+.a4-doc .a4-header .title {
+  text-align: right;
+}
+.a4-doc .a4-header .title h2 {
+  font-size: 10pt;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0;
+}
+.a4-doc .a4-header .title .serie {
+  font-size: 15pt;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+.a4-doc .a4-info {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  padding: 8px 10px;
+  background: #f1f5f9;
+  border-radius: 4px;
+}
+.a4-doc .a4-info p {
+  margin: 1px 0;
+  font-size: 7.5pt;
+  color: #334155;
+}
+.a4-doc .a4-info .label {
+  font-weight: 600;
+  color: #1e293b;
+}
+.a4-doc .a4-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8pt;
+}
+.a4-doc .a4-table th {
+  background: #1e293b;
+  color: white;
+  padding: 6px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 7pt;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.a4-doc .a4-table td {
+  padding: 5px 6px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.a4-doc .a4-table tbody tr:nth-child(even) td {
+  background: #f8fafc;
+}
+.a4-doc .a4-totals {
+  width: 100%;
+  margin-top: 8px;
+}
+.a4-doc .a4-totals td {
+  padding: 3px 6px;
+  font-size: 8.5pt;
+}
+.a4-doc .a4-totals .line-double {
+  border-top: 3px double #1e293b;
+}
+.a4-doc .a4-letras {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 8pt;
+  font-weight: 600;
+  color: #1e293b;
+  text-align: center;
+}
+.a4-doc .a4-letras span {
+  text-transform: uppercase;
+}
+.a4-doc .a4-footer {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+  font-size: 6.5pt;
+  color: #94a3b8;
+}
+.a4-doc .a4-footer p {
+  margin: 1px 0;
+}
+
+/* ─────── IMPRESIÓN ─────── */
 @media print {
-  body * {
-    visibility: hidden;
+  body * { visibility: hidden; }
+
+  /* Anular contenedor fixed del modal para que no reserve espacio extra */
+  .fixed.inset-0 {
+    position: static !important;
+    background: transparent !important;
+    z-index: auto !important;
+    backdrop-filter: none !important;
   }
+  .fixed.inset-0 > div.rounded-2xl {
+    max-height: none !important;
+    overflow: visible !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    max-width: none !important;
+    border-radius: 0 !important;
+  }
+
   .print-area,
-  .print-area * {
-    visibility: visible;
-  }
+  .print-area * { visibility: visible; }
   .print-area {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
+    position: static !important;
+    width: 100% !important;
     background: white !important;
+    overflow: visible !important;
+    page-break-inside: avoid;
   }
-  .no-print {
-    display: none !important;
+  .no-print { display: none !important; }
+
+  /* A4 */
+  @page a4 { margin: 10mm 15mm; size: A4 portrait; }
+  body.format-a4 { page: a4; }
+
+  /* Ticket 80mm */
+  body.format-ticket .print-area.formato-ticket {
+    width: 80mm !important;
+    max-width: 80mm !important;
+    padding: 3mm 2.5mm 4mm !important;
   }
-  @page {
-    margin: 15mm;
-    size: A4;
+  @page ticket {
+    size: 80mm 150mm;
+    margin: 2mm;
   }
+  body.format-ticket { page: ticket; }
 }

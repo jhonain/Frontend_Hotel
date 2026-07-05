@@ -255,9 +255,9 @@ function ConfigSection({ show }: { show: boolean }) {
   const handleSaveEmisor = async () => {
     try {
       if (emisor) {
-        await editarEmisorMutation({ variables: { id: emisor.id, input: { ...form, porcentajeIgv: 18 } } })
+        await editarEmisorMutation({ variables: { id: emisor.id, input: { ...form, porcentajeIgv: 10.5 } } })
       } else {
-        await crearEmisorMutation({ variables: { input: { ...form, porcentajeIgv: 18 } } })
+        await crearEmisorMutation({ variables: { input: { ...form, porcentajeIgv: 10.5 } } })
       }
       setEditingEmisor(false)
       refetch()
@@ -385,7 +385,7 @@ function InvoiceBuilderModal({ onClose, onGenerate }: { onClose: () => void; onG
   }
 
   const subtotal = items.reduce((s, i) => s + i.cantidad * i.precioUnitario, 0)
-  const opGravadas = subtotal / 1.18
+  const opGravadas = subtotal / 1.105
   const igv = subtotal - opGravadas
 
   const handleGenerate = async () => {
@@ -531,7 +531,7 @@ function InvoiceBuilderModal({ onClose, onGenerate }: { onClose: () => void; onG
             <div className="bg-slate-900 rounded-xl p-4 space-y-1">
               <div className="flex justify-between text-sm"><span className="text-slate-400">Items:</span><span className="text-white">{items.length}</span></div>
               <div className="flex justify-between text-sm"><span className="text-slate-400">Op. Gravadas:</span><span className="text-slate-300">S/ {opGravadas.toFixed(2)}</span></div>
-              <div className="flex justify-between text-sm"><span className="text-slate-400">IGV 18%:</span><span className="text-slate-300">S/ {igv.toFixed(2)}</span></div>
+              <div className="flex justify-between text-sm"><span className="text-slate-400">IGV 10.5%:</span><span className="text-slate-300">S/ {igv.toFixed(2)}</span></div>
               <div className="flex justify-between text-lg font-bold mt-1"><span className="text-white">TOTAL:</span><span className="text-amber-400">S/ {subtotal.toFixed(2)}</span></div>
             </div>
             <div className="flex gap-3 mt-4">
@@ -548,8 +548,58 @@ function InvoiceBuilderModal({ onClose, onGenerate }: { onClose: () => void; onG
   )
 }
 
+const ESTADO_BADGE: Record<string, { label: string; cls: string }> = {
+  ACEPTADO: { label: 'Aceptado', cls: 'bg-emerald-500/15 text-emerald-400' },
+  RECHAZADO: { label: 'Rechazado', cls: 'bg-red-500/15 text-red-400' },
+  BORRADOR: { label: 'Borrador', cls: 'bg-yellow-500/15 text-yellow-400' },
+  ANULADO: { label: 'Anulado', cls: 'bg-slate-600/30 text-slate-400' },
+}
+
+function numeroALetras(num: number): string {
+  const unidades = ['', 'UN', 'DOS', 'TRES', 'CUATRO', 'CINCO', 'SEIS', 'SIETE', 'OCHO', 'NUEVE', 'DIEZ', 'ONCE', 'DOCE', 'TRECE', 'CATORCE', 'QUINCE', 'DIECISÉIS', 'DIECISIETE', 'DIECIOCHO', 'DIECINUEVE', 'VEINTE']
+  const decenas = ['', '', 'VEINTI', 'TREINTA', 'CUARENTA', 'CINCUENTA', 'SESENTA', 'SETENTA', 'OCHENTA', 'NOVENTA']
+  const centenas = ['', 'CIENTO', 'DOSCIENTOS', 'TRESCIENTOS', 'CUATROCIENTOS', 'QUINIENTOS', 'SEISCIENTOS', 'SETECIENTOS', 'OCHOCIENTOS', 'NOVECIENTOS']
+
+  const entero = Math.floor(num)
+  const decimal = Math.round((num - entero) * 100)
+
+  function convertir(n: number): string {
+    if (n === 0) return 'CERO'
+    if (n <= 20) return unidades[n]
+    if (n < 30) return n === 20 ? 'VEINTE' : 'VEINTI' + unidades[n - 20]
+    if (n < 100) {
+      const d = Math.floor(n / 10)
+      const u = n % 10
+      return decenas[d] + (u > 0 ? (d >= 3 ? ' Y ' : '') + unidades[u] : '')
+    }
+    if (n < 1000) {
+      const c = Math.floor(n / 100)
+      const r = n % 100
+      if (n === 100) return 'CIEN'
+      return centenas[c] + (r > 0 ? ' ' + convertir(r) : '')
+    }
+    if (n < 1000000) {
+      const m = Math.floor(n / 1000)
+      const r = n % 1000
+      return (m === 1 ? 'MIL' : convertir(m) + ' MIL') + (r > 0 ? ' ' + convertir(r) : '')
+    }
+    if (n < 1000000000) {
+      const m = Math.floor(n / 1000000)
+      const r = n % 1000000
+      return (m === 1 ? 'UN MILLÓN' : convertir(m) + ' MILLONES') + (r > 0 ? ' ' + convertir(r) : '')
+    }
+    return ''
+  }
+
+  const enteroLetras = entero === 0 ? 'CERO' : convertir(entero)
+  return `${enteroLetras} CON ${String(decimal).padStart(2, '0')}/100 SOLES`
+}
+
 function FacturaDetailModal({ factura, onClose, onDownloadXml, loading }: { factura: FacturaResponse; onClose: () => void; onDownloadXml: () => void; loading?: boolean }) {
   const printRef = useRef<HTMLDivElement>(null)
+  const [formato, setFormato] = useState<'ticket' | 'a4'>('a4')
+  const badge = ESTADO_BADGE[factura.estado] || ESTADO_BADGE.BORRADOR
+  const totalLetras = numeroALetras(factura.total)
 
   if (loading) return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
@@ -558,17 +608,26 @@ function FacturaDetailModal({ factura, onClose, onDownloadXml, loading }: { fact
   )
 
   const handlePrint = () => {
+    document.body.classList.add(`format-${formato}`)
     window.print()
+    document.body.classList.remove(`format-${formato}`)
   }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
       <div className="bg-slate-800 rounded-2xl p-0 w-full max-w-3xl mx-4 shadow-2xl max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-slate-800 z-10 flex items-center justify-between p-4 border-b border-slate-700 no-print">
-          <h3 className="text-white font-bold text-lg">{factura.numeroComprobante}</h3>
+          <div className="flex items-center gap-1.5">
+            <button onClick={() => setFormato('ticket')} className={`cursor-pointer flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg transition-all ${formato === 'ticket' ? 'bg-amber-500/20 text-amber-400' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>
+              <Receipt size={13} /> Ticket
+            </button>
+            <button onClick={() => setFormato('a4')} className={`cursor-pointer flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg transition-all ${formato === 'a4' ? 'bg-amber-500/20 text-amber-400' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>
+              <FileText size={13} /> A4
+            </button>
+          </div>
           <div className="flex items-center gap-2">
             <button onClick={handlePrint} className="cursor-pointer bg-amber-500 hover:bg-amber-400 text-white text-sm font-semibold px-4 py-2 rounded-xl flex items-center gap-2">
-              <Download size={14} /> Imprimir PDF
+              <Download size={14} /> Imprimir
             </button>
             <button onClick={onDownloadXml} className="cursor-pointer bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium px-4 py-2 rounded-xl flex items-center gap-2">
               <FileText size={14} /> XML
@@ -577,68 +636,130 @@ function FacturaDetailModal({ factura, onClose, onDownloadXml, loading }: { fact
           </div>
         </div>
 
-        <div ref={printRef} className="p-8 bg-white rounded-b-2xl print-area">
-          <div className="text-center mb-6">
-            <h1 className="text-lg font-bold text-gray-800">{factura.emisorRazonSocial || 'EMPRESA'}</h1>
-            <p className="text-gray-600 text-sm">RUC: {factura.emisorRuc}</p>
-            <h2 className="text-base font-bold text-gray-800 mt-2">
-              {factura.tipoComprobante === 'FACTURA' ? 'FACTURA ELECTRÓNICA' : 'BOLETA ELECTRÓNICA'}
-            </h2>
-            <p className="text-gray-700 font-mono text-lg font-bold">{factura.numeroComprobante}</p>
-          </div>
+        <div ref={printRef} className={`bg-white rounded-b-2xl print-area formato-${formato}`}>
+          {formato === 'ticket' ? (
+            <div className="ticket-doc" style={{ padding: '3mm 2.5mm 4mm' }}>
+              <p className="t-title">{factura.emisorRazonSocial || 'EMPRESA'}</p>
+              <p style={{ textAlign: 'center', fontSize: '9px', color: '#555', margin: '0 0 2px' }}>RUC: {factura.emisorRuc}</p>
+              <p className="t-title">{factura.tipoComprobante === 'FACTURA' ? 'FACTURA ELECTRÓNICA' : 'BOLETA ELECTRÓNICA'}</p>
+              <p className="t-serie">{factura.numeroComprobante}</p>
 
-          <div className="grid grid-cols-2 gap-4 mb-6 text-sm">
-            <div>
-              <p className="font-bold text-gray-700">Señor(es):</p>
-              <p className="text-gray-600">{factura.clienteRazonSocial || '-'}</p>
-              <p className="text-gray-600">{factura.clienteTipoDoc === '6' ? 'RUC' : 'DNI'}: {factura.clienteNumeroDoc || '-'}</p>
-              {factura.clienteDireccion && <p className="text-gray-600">Dirección: {factura.clienteDireccion}</p>}
+              <div className="t-info">
+                <div><span className="lbl">FECHA:</span> {new Date(factura.fechaEmision).toLocaleDateString()}</div>
+                <div><span className="lbl">{factura.clienteTipoDoc === '6' ? 'RUC' : 'DNI'}:</span> {factura.clienteNumeroDoc || '-'}</div>
+                <div><span className="lbl">CLIENTE:</span> {factura.clienteRazonSocial || '-'}</div>
+                {factura.clienteDireccion && <div><span className="lbl">DIRECCIÓN:</span> {factura.clienteDireccion}</div>}
+                <div><span className="lbl">PAGO:</span> {factura.metodoPago || '-'}</div>
+              </div>
+
+              <hr className="t-line" />
+
+              <table>
+                <thead>
+                  <tr>
+                    <th style={{ width: '10%', textAlign: 'center' }}>CANT</th>
+                    <th className="col-prod">PRODUCTO</th>
+                    <th style={{ width: '22%', textAlign: 'right' }}>V.U.</th>
+                    <th style={{ width: '22%', textAlign: 'right' }}>SUB</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(factura.items ?? []).map((d: DetalleResponse) => (
+                    <tr key={d.id}>
+                      <td style={{ textAlign: 'center' }}>{d.cantidad}</td>
+                      <td>{d.descripcion}</td>
+                      <td style={{ textAlign: 'right' }}>{d.valorUnitario?.toFixed(2)}</td>
+                      <td style={{ textAlign: 'right' }}>{(d.importeTotal ?? 0).toFixed(2)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+
+              <div className="t-totals">
+                <div className="row"><span className="lbl">OP. GRAVADAS:</span><span className="val">{factura.opGravadas.toFixed(2)}</span></div>
+                <div className="row"><span className="lbl">IGV (10.5%):</span><span className="val">{factura.igv.toFixed(2)}</span></div>
+                <div className="row row-total"><span className="lbl">IMPORTE TOTAL:</span><span className="val">{factura.total.toFixed(2)}</span></div>
+              </div>
+
+              <p className="t-letras">{totalLetras}</p>
+
+              <hr className="t-line" />
+
+              <div className="t-footer">
+                <div className="rep">Representación impresa de {factura.tipoComprobante === 'FACTURA' ? 'Factura' : 'Boleta'} Electrónica</div>
+                {factura.codigoSunat && <div>Código SUNAT: {factura.codigoSunat}</div>}
+                {factura.mensajeSunat && <div>{factura.mensajeSunat}</div>}
+              </div>
             </div>
-            <div className="text-right">
-              <p className="text-gray-600"><span className="font-bold">Fecha Emisión:</span> {new Date(factura.fechaEmision).toLocaleDateString()}</p>
-              {factura.fechaVencimiento && <p className="text-gray-600"><span className="font-bold">Vencimiento:</span> {new Date(factura.fechaVencimiento).toLocaleDateString()}</p>}
-              {factura.metodoPago && <p className="text-gray-600"><span className="font-bold">Pago:</span> {factura.metodoPago}</p>}
+          ) : (
+            <div className="a4-doc" style={{ padding: '6mm 15mm' }}>
+              <div className="a4-header">
+                <div className="brand">
+                  <h1>{factura.emisorRazonSocial || 'EMPRESA'}</h1>
+                  <p>RUC: {factura.emisorRuc}</p>
+                </div>
+                <div className="title">
+                  <h2>{factura.tipoComprobante === 'FACTURA' ? 'FACTURA ELECTRÓNICA' : 'BOLETA ELECTRÓNICA'}</h2>
+                  <div className="serie">{factura.numeroComprobante}</div>
+                </div>
+              </div>
+
+              <div className="a4-info">
+                <div>
+                  <p><span className="label">Cliente:</span> {factura.clienteRazonSocial || '-'}</p>
+                  <p><span className="label">{factura.clienteTipoDoc === '6' ? 'RUC' : 'DNI'}:</span> {factura.clienteNumeroDoc || '-'}</p>
+                  {factura.clienteDireccion && <p><span className="label">Dirección:</span> {factura.clienteDireccion}</p>}
+                </div>
+                <div style={{ textAlign: 'right' }}>
+                  <p><span className="label">Fecha Emisión:</span> {new Date(factura.fechaEmision).toLocaleDateString()}</p>
+                  {factura.fechaVencimiento && <p><span className="label">Vencimiento:</span> {new Date(factura.fechaVencimiento).toLocaleDateString()}</p>}
+                  {factura.metodoPago && <p><span className="label">Forma Pago:</span> {factura.metodoPago}</p>}
+                  <p style={{ marginTop: 4 }}><span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${badge.cls}`}>{badge.label}</span></p>
+                </div>
+              </div>
+
+              <table className="a4-table">
+                <thead>
+                  <tr>
+                    <th style={{ width: '5%', textAlign: 'center' }}>#</th>
+                    <th style={{ width: '45%' }}>Descripción</th>
+                    <th style={{ width: '8%', textAlign: 'center' }}>Cant.</th>
+                    <th style={{ width: '14%', textAlign: 'right' }}>Valor Unit.</th>
+                    <th style={{ width: '12%', textAlign: 'right' }}>IGV</th>
+                    <th style={{ width: '16%', textAlign: 'right' }}>Importe</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(factura.items ?? []).map((d: DetalleResponse) => (
+                    <tr key={d.id}>
+                      <td style={{ textAlign: 'center' }}>{d.item}</td>
+                      <td>{d.descripcion}</td>
+                      <td style={{ textAlign: 'center' }}>{d.cantidad}</td>
+                      <td style={{ textAlign: 'right' }}>S/ {d.valorUnitario?.toFixed(2)}</td>
+                      <td style={{ textAlign: 'right' }}>S/ {d.igv?.toFixed(2)}</td>
+                      <td style={{ textAlign: 'right' }}>S/ {d.importeTotal?.toFixed(2)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+
+              <table className="a4-totals">
+                <tbody>
+                  <tr><td style={{ width: '72%' }}></td><td style={{ width: '14%', fontWeight: 600 }}>Op. Gravadas:</td><td style={{ width: '14%', textAlign: 'right' }}>S/ {factura.opGravadas.toFixed(2)}</td></tr>
+                  <tr><td></td><td style={{ fontWeight: 600 }}>I.G.V. (10.5%):</td><td style={{ textAlign: 'right' }}>S/ {factura.igv.toFixed(2)}</td></tr>
+                  <tr className="line-double"><td></td><td style={{ fontWeight: 800, fontSize: '9.5pt', paddingTop: 6 }}>TOTAL</td><td style={{ textAlign: 'right', fontWeight: 800, fontSize: '9.5pt', paddingTop: 6 }}>S/ {factura.total.toFixed(2)}</td></tr>
+                </tbody>
+              </table>
+
+              <div className="a4-letras"><span>{totalLetras}</span></div>
+
+              <div className="a4-footer">
+                <p>Representación impresa de {factura.tipoComprobante === 'FACTURA' ? 'Factura' : 'Boleta'} Electrónica</p>
+                {factura.codigoSunat && <p>Código SUNAT: {factura.codigoSunat}</p>}
+                {factura.mensajeSunat && <p>{factura.mensajeSunat}</p>}
+              </div>
             </div>
-          </div>
-
-          <table>
-            <thead>
-              <tr>
-                <th className="w-8 text-center">#</th>
-                <th>Descripción</th>
-                <th className="w-12 text-center">Cant.</th>
-                <th className="w-24 text-right">Valor Unit.</th>
-                <th className="w-20 text-right">IGV</th>
-                <th className="w-24 text-right">Importe</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(factura.items ?? []).map((d: DetalleResponse) => (
-                <tr key={d.id}>
-                  <td className="text-center">{d.item}</td>
-                  <td>{d.descripcion}</td>
-                  <td className="text-center">{d.cantidad}</td>
-                  <td className="text-right">S/ {d.valorUnitario?.toFixed(2)}</td>
-                  <td className="text-right">S/ {d.igv?.toFixed(2)}</td>
-                  <td className="text-right">S/ {d.importeTotal?.toFixed(2)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-
-          <table className="totals">
-            <tbody>
-              <tr><td colSpan={4}></td><td className="font-bold">Op. Gravadas:</td><td className="text-right">S/ {factura.opGravadas.toFixed(2)}</td></tr>
-              <tr><td colSpan={4}></td><td className="font-bold">IGV:</td><td className="text-right">S/ {factura.igv.toFixed(2)}</td></tr>
-              <tr className="final"><td colSpan={4}></td><td className="font-bold text-base">TOTAL:</td><td className="text-right font-bold text-base">S/ {factura.total.toFixed(2)}</td></tr>
-            </tbody>
-          </table>
-
-          <div className="footer">
-            <p>Representación impresa de {factura.tipoComprobante === 'FACTURA' ? 'Factura' : 'Boleta'} Electrónica</p>
-            {factura.codigoSunat && <p>Código SUNAT: {factura.codigoSunat}</p>}
-            {factura.mensajeSunat && <p className="text-gray-500">{factura.mensajeSunat}</p>}
-          </div>
+          )}
         </div>
       </div>
     </div>
