@@ -1,51 +1,57 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useApolloClient } from '@apollo/client/react'
 import { createClient } from 'graphql-ws'
 import { getToken } from '../utils/token'
 
-const wsClient = createClient({
-  url: 'ws://localhost:8080/graphql',
-  connectionParams: () => {
-    const token = getToken()
-    return { Authorization: token ? `Bearer ${token}` : '' }
-  },
-})
+const NOTIFICACIONES_QUERY = `subscription {
+  notificacionesSistema { id mensaje modulo }
+}`
+
+const REFETCH_MAP: Record<string, { fields: string[] }> = {
+  RESERVAS: { fields: ['reservasPaginadas', 'reservas', 'reservasPorEstado', 'habitaciones', 'huespedes'] },
+  HABITACIONES: { fields: ['habitacionesPaginadas', 'habitaciones'] },
+  CAJA: { fields: ['cajaAbierta', 'movimientosDeCaja', 'resumenCaja', 'cajasPorFechaPaginado', 'facturasPaginadas'] },
+}
 
 export function useNotificaciones() {
-  const client = useApolloClient()
+  const apolloClient = useApolloClient()
+  const clientRef = useRef(apolloClient)
+  clientRef.current = apolloClient
 
   useEffect(() => {
-    const cleanup = wsClient.subscribe(
-      {
-        query: 'subscription { notificacionesSistema { id mensaje modulo } }',
+    const wsClient = createClient({
+      url: 'ws://localhost:8080/graphql',
+      connectionParams: () => {
+        const token = getToken()
+        return { Authorization: token ? `Bearer ${token}` : '' }
       },
+    })
+
+    const dispose = wsClient.subscribe(
+      { query: NOTIFICACIONES_QUERY },
       {
-        next(data: { data?: { notificacionesSistema?: { id: string; mensaje: string; modulo: string } } }) {
-          const notif = data?.data?.notificacionesSistema
+        next: (result) => {
+          const notif = (result.data as { notificacionesSistema?: { id: string; mensaje: string; modulo: string } } | undefined)?.notificacionesSistema
           if (!notif) return
-          console.log('🔔 Notificación recibida:', notif.modulo)
 
-          const refetchMap: Record<string, { fields: string[]; queries: string[] }> = {
-            RESERVAS: { fields: ['reservas', 'habitaciones'], queries: ['Reservas', 'Habitaciones'] },
-            HABITACIONES: { fields: ['habitaciones'], queries: ['Habitaciones'] },
-            CAJA: { fields: ['caja', 'movimientos'], queries: ['Caja', 'Movimientos'] },
-          }
-
-          const config = refetchMap[notif.modulo]
+          const config = REFETCH_MAP[notif.modulo]
           if (config) {
+            const client = clientRef.current
             config.fields.forEach(f => client.cache.evict({ fieldName: f }))
             client.cache.gc()
-            client.refetchQueries({ include: config.queries })
+            client.refetchQueries({ include: 'active' })
           }
         },
-        error(err: Error) {
-          console.error('❌ WS error:', err)
+        error: (err) => {
+          console.error('[WS] error:', err)
         },
-        complete() {
-          console.log('WS connection closed')
-        },
+        complete: () => {},
       },
     )
-    return cleanup
-  }, [client])
+
+    return () => {
+      dispose()
+      wsClient.dispose()
+    }
+  }, [])
 }
