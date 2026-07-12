@@ -10,7 +10,7 @@ export const DASHBOARD_HABITACIONES = gql`
 
 export const DASHBOARD_RESERVAS_ACTIVAS = gql`
   query DashboardReservasActivas {
-    reservasPorEstado(estado: ACTIVA) {
+    reservasPorEstado(estado: "ACTIVA") {
       id huespedNombre habitacionNumero checkIn checkOut totalPagar
     }
   }
@@ -18,7 +18,7 @@ export const DASHBOARD_RESERVAS_ACTIVAS = gql`
 
 export const DASHBOARD_RESERVAS_PENDIENTES = gql`
   query DashboardReservasPendientes {
-    reservasPorEstado(estado: PENDIENTE) {
+    reservasPorEstado(estado: "PENDIENTE") {
       id huespedNombre habitacionNumero checkIn checkOut totalPagar
     }
   }

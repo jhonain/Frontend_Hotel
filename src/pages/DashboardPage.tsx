@@ -30,7 +30,7 @@ const STATUS_DOT: Record<string, string> = {
 }
 
 function getDay(str: string) {
-  return str?.split('T')[0] ?? str?.slice(0, 10) ?? str
+  return str?.split('T')[0]?.split(' ')[0] ?? str
 }
 
 export default function DashboardPage() {
@@ -59,7 +59,7 @@ export default function DashboardPage() {
   const ingresosHoy = facturasHoy.reduce((s, f) => s + f.total, 0)
   const saldoCaja = caja ? caja.montoInicial + caja.totalIngresos - caja.totalEgresos : 0
 
-  const todayArrivals = activas.filter(r => getDay(r.checkIn) === today)
+  const todayArrivals = [...activas, ...pendientes].filter(r => getDay(r.checkIn) === today)
   const todayDepartures = activas.filter(r => getDay(r.checkOut) === today)
 
   const mantenimientoAlerts = habitaciones.filter(h => h.estado === 'MANTENIMIENTO' || h.estado === 'BLOQUEADA')

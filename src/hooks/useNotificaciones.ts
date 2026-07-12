@@ -25,6 +25,18 @@ export function useNotificaciones() {
         const token = getToken()
         return { Authorization: token ? `Bearer ${token}` : '' }
       },
+      // Por defecto graphql-ws reintenta solo 5 veces y despues se queda muerto en
+      // silencio (por eso hacia falta recargar la pagina). Con retryAttempts alto y
+      // shouldRetry siempre true, sigue intentando reconectar indefinidamente con
+      // backoff exponencial incorporado por la libreria.
+      retryAttempts: Infinity,
+      shouldRetry: () => true,
+      keepAlive: 10_000,
+      on: {
+        connected: () => console.info('[WS] conectado'),
+        closed: (event) => console.warn('[WS] conexion cerrada', event),
+        error: (err) => console.error('[WS] error de conexion', err),
+      },
     })
 
     const dispose = wsClient.subscribe(
@@ -37,9 +49,14 @@ export function useNotificaciones() {
           const config = REFETCH_MAP[notif.modulo]
           if (config) {
             const client = clientRef.current
+            // Solo se evictan los campos del modulo afectado. Esto es suficiente:
+            // Apollo detecta que a las queries activas les falta ese campo en cache
+            // y las vuelve a pedir solas. No usamos refetchQueries({include:'active'})
+            // porque eso fuerza a refrescar TODA query activa en TODA la app a la vez
+            // (Dashboard, Roles, Servicios, lo que sea que este montado), lo que hace
+            // que la pantalla entera parpadee como si fuera un reload del navegador.
             config.fields.forEach(f => client.cache.evict({ fieldName: f }))
             client.cache.gc()
-            client.refetchQueries({ include: 'active' })
           }
         },
         error: (err) => {
